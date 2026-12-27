@@ -78,12 +78,12 @@ fun AmpForgeApp(viewModel: AmpForgeViewModel) {
         val msg = state.snackbarMessage
         if (msg != null) {
             snackbarHostState.showSnackbar(msg)
-            viewModel.clearSnackbar()
+            viewModel.clearTransientEvents(snackbar = true)
         }
     }
 
     LaunchedEffect(state.pendingShareText, state.pendingCsvExport, state.lastGeneratedPdf, state.pendingBackupJson) {
-        handlePendingExports(context, state, viewModel::clearPendingExports)
+        handlePendingExports(context, state) { viewModel.clearTransientEvents(exports = true) }
     }
 
     AmpForgeTheme(
@@ -107,9 +107,9 @@ fun AmpForgeApp(viewModel: AmpForgeViewModel) {
             ) {
                 AmpForgeTopBar(
                     tier = state.tier,
-                    onOpenAiScan = { viewModel.openModal(ActiveModalSheet.AI_SCAN) },
-                    onOpenPaywall = { viewModel.openModal(ActiveModalSheet.PAYWALL) },
-                    onOpenSettings = { viewModel.openModal(ActiveModalSheet.SETTINGS) },
+                    onOpenAiScan = { viewModel.setModal(ActiveModalSheet.AI_SCAN) },
+                    onOpenPaywall = { viewModel.setModal(ActiveModalSheet.PAYWALL) },
+                    onOpenSettings = { viewModel.setModal(ActiveModalSheet.SETTINGS) },
                 )
 
                 WorkbenchTabBar(
@@ -292,39 +292,23 @@ private fun ActiveControlPane(
     when (state.activeTab) {
         WorkbenchTab.CONDUIT_FILL -> ConduitFillPane(
             state = state,
-            onJobNameChange = viewModel::updateJobMeta,
-            onSelectRaceway = viewModel::setRacewayType,
-            onSelectTradeSize = viewModel::setTradeSize,
-            onAdjustCount = viewModel::adjustConductorCount,
-            onOpenAddConductor = { viewModel.openModal(ActiveModalSheet.ADD_CONDUCTOR) },
-            onAmbientTempChange = viewModel::setAmbientTempC,
-            onToggleNipple = viewModel::setNippleMode,
-            onSaveJob = { viewModel.saveCurrentJobToClipboard(pinToWidget = false) },
-            onShareText = viewModel::prepareTakeoffShareText,
-            onExportCsv = viewModel::prepareCsvExport,
-            onExportPdf = { viewModel.exportSubmittalPdf(context) },
+            onAction = { viewModel.onConduitAction(it, context) },
         )
         WorkbenchTab.VOLTAGE_DROP -> VoltageDropPane(
             state = state,
-            onSelectPhase = viewModel::setVoltagePhase,
-            onSelectVoltage = viewModel::setSystemVoltage,
-            onLoadAmpsChange = viewModel::setLoadAmps,
-            onPowerFactorChange = viewModel::setPowerFactor,
-            onSelectConductor = viewModel::setVoltageConductor,
-            onSelectParallelSets = viewModel::setParallelSets,
-            onSaveFeederRun = viewModel::saveCurrentFeederRun,
+            onAction = viewModel::onVoltageAction,
         )
         WorkbenchTab.CLIPBOARD -> ClipboardArchivePane(
             state = state,
             onSaveAndPinCurrent = { viewModel.saveCurrentJobToClipboard(pinToWidget = true) },
-            onLoadJob = viewModel::loadConduitJob,
-            onPinJob = viewModel::pinJobToWidget,
-            onDeleteJob = viewModel::deleteConduitJob,
-            onLoadRun = viewModel::loadFeederRun,
-            onDeleteRun = viewModel::deleteFeederRun,
-            onOpenNewPreset = { viewModel.openModal(ActiveModalSheet.CUSTOM_PRESET) },
-            onApplyPreset = viewModel::applyCustomPresetToBundle,
-            onDeletePreset = viewModel::deleteCustomPreset,
+            onLoadJob = { viewModel.loadClipboardItem(job = it) },
+            onPinJob = { viewModel.pinOrDeleteItem(jobToPin = it) },
+            onDeleteJob = { viewModel.pinOrDeleteItem(deleteJobId = it) },
+            onLoadRun = { viewModel.loadClipboardItem(run = it) },
+            onDeleteRun = { viewModel.pinOrDeleteItem(deleteRunId = it) },
+            onOpenNewPreset = { viewModel.setModal(ActiveModalSheet.CUSTOM_PRESET) },
+            onApplyPreset = { viewModel.loadClipboardItem(preset = it) },
+            onDeletePreset = { viewModel.pinOrDeleteItem(deletePresetId = it) },
         )
     }
 }
@@ -335,42 +319,43 @@ private fun AmpForgeModals(
     viewModel: AmpForgeViewModel,
     context: Context,
 ) {
+    val dismiss = { viewModel.setModal(ActiveModalSheet.NONE) }
     when (state.activeModal) {
         ActiveModalSheet.ADD_CONDUCTOR -> AddConductorSheet(
-            onDismiss = viewModel::closeModal,
+            onDismiss = dismiss,
             onConfirm = { g, ins, mat, count -> viewModel.addConductorItem(g, ins, mat, count) },
         )
         ActiveModalSheet.CUSTOM_PRESET -> CustomPresetSheet(
             defaultDiameterFor = viewModel::defaultDimFor,
-            onDismiss = viewModel::closeModal,
+            onDismiss = dismiss,
             onSave = viewModel::saveCustomWirePreset,
         )
         ActiveModalSheet.AI_SCAN -> AiPanelScanSheet(
             isLoading = state.aiLoading,
             aiResult = state.aiResult,
-            onDismiss = viewModel::closeModal,
+            onDismiss = dismiss,
             onRunExtraction = viewModel::runAiScheduleExtraction,
             onApplyResult = viewModel::applyAiExtractionToWorkbench,
         )
         ActiveModalSheet.PAYWALL -> ProPaywallSheet(
             state = state,
-            onDismiss = viewModel::closeModal,
-            onPurchase = viewModel::purchasePro,
-            onRestorePurchases = viewModel::restorePurchases,
+            onDismiss = dismiss,
+            onPurchase = { act, id -> viewModel.handleBilling(activity = act, productId = id) },
+            onRestorePurchases = { viewModel.handleBilling(restore = true) },
             onToggleProPreview = viewModel::setProPreviewEnabled,
         )
         ActiveModalSheet.SETTINGS -> SettingsSyncSheet(
             state = state,
-            onDismiss = viewModel::closeModal,
-            onThemeModeChange = viewModel::setThemeMode,
-            onDynamicColorChange = viewModel::setDynamicColor,
-            onNecEditionChange = viewModel::setNecEdition,
-            onSignInGoogle = { viewModel.signInForCloudSync(context) },
-            onSignOutCloud = viewModel::signOutCloud,
-            onSyncNow = viewModel::syncToCloud,
-            onExportJsonBackup = viewModel::exportBackupJson,
-            onImportJsonBackup = viewModel::importBackupJson,
-            onOpenPaywall = { viewModel.openModal(ActiveModalSheet.PAYWALL) },
+            onDismiss = dismiss,
+            onThemeModeChange = { viewModel.updatePreference(themeMode = it) },
+            onDynamicColorChange = { viewModel.updatePreference(dynamicColor = it) },
+            onNecEditionChange = { viewModel.updatePreference(necEdition = it) },
+            onSignInGoogle = { viewModel.handleCloudSync(signInContext = context) },
+            onSignOutCloud = { viewModel.handleCloudSync(signOut = true) },
+            onSyncNow = { viewModel.handleCloudSync(syncNow = true) },
+            onExportJsonBackup = { viewModel.handleBackupJson(export = true) },
+            onImportJsonBackup = { viewModel.handleBackupJson(importRaw = it) },
+            onOpenPaywall = { viewModel.setModal(ActiveModalSheet.PAYWALL) },
         )
         ActiveModalSheet.NONE -> Unit
     }

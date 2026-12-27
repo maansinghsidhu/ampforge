@@ -92,43 +92,11 @@ fun ConduitPackingViewport(
                         .testTag("canvas_conduit_packing"),
                 )
 
-                Column(
+                ConduitSummaryReadouts(
+                    fillResult = fillResult,
+                    statusColor = statusColor,
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = "${fillResult.tradeSize.label} ${fillResult.racewayType.shortName}",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = String.format(Locale.US, "%.1f%%", fillResult.fillPercentage),
-                            style = TabularReadoutLarge,
-                            color = statusColor,
-                            modifier = Modifier.testTag("text_fill_percent"),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "/ ${String.format(Locale.US, "%.0f%%", fillResult.allowableFillPercentage)} max",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 4.dp),
-                        )
-                    }
-                    Text(
-                        text = String.format(
-                            Locale.US,
-                            "%.3f / %.3f in² · %d wires",
-                            fillResult.occupiedAreaSqIn,
-                            fillResult.totalAreaSqIn,
-                            fillResult.totalConductors,
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    StatusPill(fillResult = fillResult, statusColor = statusColor)
-                }
+                )
             }
 
             if (fillResult.isJamRatioHazard && fillResult.jamRatio != null) {
@@ -141,12 +109,8 @@ fun ConduitPackingViewport(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                MetricChip(
-                    label = "ID ${String.format(Locale.US, "%.3f", fillResult.innerDiameterIn)}\"",
-                )
-                MetricChip(
-                    label = "Derated ${fillResult.deratingResult.finalAllowableAmpacity}A",
-                )
+                MetricChip(label = "ID ${String.format(Locale.US, "%.3f", fillResult.innerDiameterIn)}\"")
+                MetricChip(label = "Derated ${fillResult.deratingResult.finalAllowableAmpacity}A")
                 fillResult.recommendedTradeSize?.let { rec ->
                     if (fillResult.isOverfilled) {
                         MetricChip(label = "Min Size: ${rec.label}")
@@ -154,6 +118,51 @@ fun ConduitPackingViewport(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ConduitSummaryReadouts(
+    fillResult: ConduitFillResult,
+    statusColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = "${fillResult.tradeSize.label} ${fillResult.racewayType.shortName}",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = String.format(Locale.US, "%.1f%%", fillResult.fillPercentage),
+                style = TabularReadoutLarge,
+                color = statusColor,
+                modifier = Modifier.testTag("text_fill_percent"),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "/ ${String.format(Locale.US, "%.0f%%", fillResult.allowableFillPercentage)} max",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
+        Text(
+            text = String.format(
+                Locale.US,
+                "%.3f / %.3f in² · %d wires",
+                fillResult.occupiedAreaSqIn,
+                fillResult.totalAreaSqIn,
+                fillResult.totalConductors,
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        StatusPill(fillResult = fillResult, statusColor = statusColor)
     }
 }
 

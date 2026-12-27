@@ -88,12 +88,12 @@ class PlayEntitlementRepository(
     private val purchasedPro = MutableStateFlow(false)
     private val previewFlow = MutableStateFlow(false)
     private val _billingStatus = MutableStateFlow<BillingStatus>(BillingStatus.Idle)
-    private val _isConnected = MutableStateFlow(false)
+    private val _isPlayBillingConnected = MutableStateFlow(false)
     private val _catalog = MutableStateFlow(defaultCatalog())
 
     override val billingStatus: StateFlow<BillingStatus> = _billingStatus.asStateFlow()
     override val proPreviewEnabled: StateFlow<Boolean> = previewFlow.asStateFlow()
-    override val isPlayBillingConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
+    override val isPlayBillingConnected: StateFlow<Boolean> = _isPlayBillingConnected.asStateFlow()
     override val catalog: StateFlow<List<ProSkuOption>> = _catalog.asStateFlow()
 
     override val tier: StateFlow<AppTier> = combine(purchasedPro, previewFlow) { bought, preview ->
@@ -144,22 +144,22 @@ class PlayEntitlementRepository(
                 object : BillingClientStateListener {
                     override fun onBillingSetupFinished(billingResult: BillingResult) {
                         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                            _isConnected.value = true
+                            _isPlayBillingConnected.value = true
                             _billingStatus.value = BillingStatus.Idle
                             queryCatalogAndPurchases()
                         } else {
-                            _isConnected.value = false
+                            _isPlayBillingConnected.value = false
                             _billingStatus.value = BillingStatus.Idle
                         }
                     }
 
                     override fun onBillingServiceDisconnected() {
-                        _isConnected.value = false
+                        _isPlayBillingConnected.value = false
                     }
                 },
             )
         }.onFailure {
-            _isConnected.value = false
+            _isPlayBillingConnected.value = false
             _billingStatus.value = BillingStatus.Idle
         }
     }

@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         when (intent?.action) {
             ACTION_OPEN_CONDUIT -> viewModel.selectTab(WorkbenchTab.CONDUIT_FILL)
             ACTION_OPEN_VOLTAGE_DROP -> viewModel.selectTab(WorkbenchTab.VOLTAGE_DROP)
-            ACTION_OPEN_AI_SCAN -> viewModel.openModal(ActiveModalSheet.AI_SCAN)
+            ACTION_OPEN_AI_SCAN -> viewModel.setModal(ActiveModalSheet.AI_SCAN)
             else -> Unit
         }
     }

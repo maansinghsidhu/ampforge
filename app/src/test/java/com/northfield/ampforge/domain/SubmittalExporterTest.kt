@@ -23,7 +23,7 @@ class SubmittalExporterTest {
         assertEquals("'=CMD|'/C calc'!A0", SubmittalExporter.sanitizeCsvCell("=CMD|'/C calc'!A0"))
         assertEquals("'+SUM(A1:A2)", SubmittalExporter.sanitizeCsvCell("+SUM(A1:A2)"))
         assertEquals("'-1+1", SubmittalExporter.sanitizeCsvCell("-1+1"))
-        assertEquals("'@HYPERLINK(\"evil\")", SubmittalExporter.sanitizeCsvCell("@HYPERLINK(\"evil\")"))
+        assertEquals("\"'@HYPERLINK(\"\"evil\"\")\"", SubmittalExporter.sanitizeCsvCell("@HYPERLINK(\"evil\")"))
         assertEquals("\"'\t2+2\"", SubmittalExporter.sanitizeCsvCell("\t2+2"))
         assertEquals("\"Panel A, Main\"", SubmittalExporter.sanitizeCsvCell("Panel A, Main"))
     }

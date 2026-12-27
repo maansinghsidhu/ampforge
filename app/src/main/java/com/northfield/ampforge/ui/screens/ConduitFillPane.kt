@@ -48,21 +48,25 @@ import com.northfield.ampforge.ui.state.AmpForgeUiState
 import java.util.Locale
 import kotlin.math.roundToInt
 
+sealed interface ConduitAction {
+    data class UpdateJobMeta(val name: String, val location: String) : ConduitAction
+    data class SelectRaceway(val type: RacewayType) : ConduitAction
+    data class SelectTradeSize(val size: TradeSize) : ConduitAction
+    data class AdjustConductor(val itemId: String, val delta: Int) : ConduitAction
+    data object OpenAddConductor : ConduitAction
+    data class ChangeAmbientTemp(val tempC: Int) : ConduitAction
+    data class ToggleNipple(val isNipple: Boolean) : ConduitAction
+    data object SaveJob : ConduitAction
+    data object ShareTakeoff : ConduitAction
+    data object ExportCsv : ConduitAction
+    data object ExportPdf : ConduitAction
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConduitFillPane(
     state: AmpForgeUiState,
-    onJobNameChange: (String, String) -> Unit,
-    onSelectRaceway: (RacewayType) -> Unit,
-    onSelectTradeSize: (TradeSize) -> Unit,
-    onAdjustCount: (String, Int) -> Unit,
-    onOpenAddConductor: () -> Unit,
-    onAmbientTempChange: (Int) -> Unit,
-    onToggleNipple: (Boolean) -> Unit,
-    onSaveJob: () -> Unit,
-    onShareText: () -> Unit,
-    onExportCsv: () -> Unit,
-    onExportPdf: () -> Unit,
+    onAction: (ConduitAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -71,7 +75,7 @@ fun ConduitFillPane(
     ) {
         OutlinedTextField(
             value = state.jobName,
-            onValueChange = { onJobNameChange(it, state.locationTag) },
+            onValueChange = { onAction(ConduitAction.UpdateJobMeta(it, state.locationTag)) },
             label = { Text("Job / Circuit Name") },
             singleLine = true,
             modifier = Modifier
@@ -84,14 +88,14 @@ fun ConduitFillPane(
             selectedSize = state.tradeSize,
             recommendedSize = state.fillResult.recommendedTradeSize,
             isOverfilled = state.fillResult.isOverfilled,
-            onSelectRaceway = onSelectRaceway,
-            onSelectTradeSize = onSelectTradeSize,
+            onSelectRaceway = { onAction(ConduitAction.SelectRaceway(it)) },
+            onSelectTradeSize = { onAction(ConduitAction.SelectTradeSize(it)) },
         )
 
         ConductorBundleCard(
             bundle = state.bundle,
-            onAdjustCount = onAdjustCount,
-            onOpenAddConductor = onOpenAddConductor,
+            onAdjustCount = { id, delta -> onAction(ConduitAction.AdjustConductor(id, delta)) },
+            onOpenAddConductor = { onAction(ConduitAction.OpenAddConductor) },
         )
 
         DeratingCard(
@@ -99,8 +103,8 @@ fun ConduitFillPane(
             isNipple = state.isNipple,
             necNote = state.fillResult.deratingResult.necNote,
             finalAmpacity = state.fillResult.deratingResult.finalAllowableAmpacity,
-            onAmbientTempChange = onAmbientTempChange,
-            onToggleNipple = onToggleNipple,
+            onAmbientTempChange = { onAction(ConduitAction.ChangeAmbientTemp(it)) },
+            onToggleNipple = { onAction(ConduitAction.ToggleNipple(it)) },
         )
 
         FlowRow(
@@ -109,7 +113,7 @@ fun ConduitFillPane(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(
-                onClick = onSaveJob,
+                onClick = { onAction(ConduitAction.SaveJob) },
                 modifier = Modifier.testTag("btn_save_conduit_job"),
             ) {
                 Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -117,7 +121,7 @@ fun ConduitFillPane(
                 Text("Save Job")
             }
             OutlinedButton(
-                onClick = onShareText,
+                onClick = { onAction(ConduitAction.ShareTakeoff) },
                 modifier = Modifier.testTag("btn_share_takeoff"),
             ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -125,7 +129,7 @@ fun ConduitFillPane(
                 Text("Take-Off")
             }
             OutlinedButton(
-                onClick = onExportCsv,
+                onClick = { onAction(ConduitAction.ExportCsv) },
                 modifier = Modifier.testTag("btn_export_csv"),
             ) {
                 Icon(Icons.Default.TableView, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -133,7 +137,7 @@ fun ConduitFillPane(
                 Text("CSV")
             }
             OutlinedButton(
-                onClick = onExportPdf,
+                onClick = { onAction(ConduitAction.ExportPdf) },
                 modifier = Modifier.testTag("btn_export_pdf"),
             ) {
                 Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -237,55 +241,61 @@ private fun ConductorBundleCard(
                 )
             } else {
                 bundle.forEach { item ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = item.customLabel
-                                    ?: "${item.gauge.label} ${item.insulation.shortName}",
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                text = "${item.material.fullName} · Qty ${item.count}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = { onAdjustCount(item.id, -1) },
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .testTag("btn_wire_dec_${item.gauge.name}"),
-                            ) {
-                                Icon(Icons.Default.Remove, contentDescription = "Decrease count")
-                            }
-                            Text(
-                                text = String.format(Locale.US, "%d", item.count),
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                            )
-                            IconButton(
-                                onClick = { onAdjustCount(item.id, +1) },
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .testTag("btn_wire_inc_${item.gauge.name}"),
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = "Increase count")
-                            }
-                            IconButton(
-                                onClick = { onAdjustCount(item.id, -item.count) },
-                                modifier = Modifier.size(48.dp),
-                            ) {
-                                Icon(Icons.Default.Delete, contentDescription = "Remove wire group")
-                            }
-                        }
-                    }
+                    BundleRow(item = item, onAdjustCount = onAdjustCount)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BundleRow(
+    item: ConductorBundleItem,
+    onAdjustCount: (String, Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.customLabel ?: "${item.gauge.label} ${item.insulation.shortName}",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = "${item.material.fullName} · Qty ${item.count}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = { onAdjustCount(item.id, -1) },
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("btn_wire_dec_${item.gauge.name}"),
+            ) {
+                Icon(Icons.Default.Remove, contentDescription = "Decrease count")
+            }
+            Text(
+                text = String.format(Locale.US, "%d", item.count),
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+            IconButton(
+                onClick = { onAdjustCount(item.id, +1) },
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("btn_wire_inc_${item.gauge.name}"),
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Increase count")
+            }
+            IconButton(
+                onClick = { onAdjustCount(item.id, -item.count) },
+                modifier = Modifier.size(48.dp),
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = "Remove wire group")
             }
         }
     }

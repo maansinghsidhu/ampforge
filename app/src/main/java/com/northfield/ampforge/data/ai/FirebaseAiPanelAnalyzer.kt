@@ -151,39 +151,10 @@ class FirebaseAiPanelAnalyzer(private val context: Context) {
         hasPhoto: Boolean = false,
     ): PanelExtractionResult {
         val lower = scheduleNotes.lowercase()
-        val raceway = when {
-            "pvc 80" in lower || "sch 80" in lower -> RacewayType.PVC_80
-            "pvc" in lower -> RacewayType.PVC_40
-            "rmc" in lower || "rigid" in lower -> RacewayType.RMC
-            "imc" in lower -> RacewayType.IMC
-            "fmc" in lower -> RacewayType.FMC
-            else -> RacewayType.EMT
-        }
-
-        val tradeSize = when {
-            "2\"" in lower || "2 in" in lower -> TradeSize.SIZE_2
-            "1-1/2" in lower || "1.5" in lower -> TradeSize.SIZE_1_1_2
-            "1-1/4" in lower || "1.25" in lower -> TradeSize.SIZE_1_1_4
-            "3/4" in lower -> TradeSize.SIZE_3_4
-            "1/2" in lower -> TradeSize.SIZE_1_2
-            else -> TradeSize.SIZE_1
-        }
-
         val lengthMatch = Regex("""(\d{2,4})\s*(?:ft|feet|')""").find(lower)
         val feederLengthFt = lengthMatch?.groupValues?.get(1)?.toDoubleOrNull()?.coerceIn(10.0, 2000.0) ?: 160.0
-
         val ampsMatch = Regex("""(\d{2,4})\s*(?:a|amp|amps)\b""").find(lower)
         val loadAmps = ampsMatch?.groupValues?.get(1)?.toDoubleOrNull()?.coerceIn(5.0, 1200.0) ?: 100.0
-
-        val voltage = when {
-            "480" in lower -> 480.0
-            "277" in lower -> 277.0
-            "240" in lower -> 240.0
-            "120" in lower -> 120.0
-            else -> 208.0
-        }
-
-        val bundle = extractBundleFromText(lower)
 
         val photoNote = if (hasPhoto) {
             "Offline preview used for attached photo (connect online with Google Play/Firebase for live Gemini Vision)."
@@ -194,12 +165,12 @@ class FirebaseAiPanelAnalyzer(private val context: Context) {
         return PanelExtractionResult(
             jobTitle = scheduleNotes.lineSequence().firstOrNull { it.isNotBlank() }?.take(36)
                 ?: "Panel Schedule Import",
-            racewayType = raceway,
-            tradeSize = tradeSize,
+            racewayType = detectRaceway(lower),
+            tradeSize = detectTradeSize(lower),
             feederLengthFt = feederLengthFt,
             loadAmps = loadAmps,
-            systemVoltage = voltage,
-            bundle = bundle,
+            systemVoltage = detectVoltage(lower),
+            bundle = extractBundleFromText(lower),
             necComplianceNotes = listOf(
                 photoNote,
                 "Verify NEC 310.15(C)(1) bundling factor when >3 current-carrying conductors share raceway.",
@@ -208,6 +179,36 @@ class FirebaseAiPanelAnalyzer(private val context: Context) {
             deratingSummary = "NEC 2026 Ch. 9 & Art. 310.15 pre-check ready — review Fill & Voltage Drop panes.",
             usedLiveGemini = false,
         )
+    }
+
+    private fun detectRaceway(lower: String): RacewayType = when {
+        "pvc 80" in lower || "sch 80" in lower -> RacewayType.PVC_80
+        "pvc" in lower -> RacewayType.PVC_40
+        "rmc" in lower || "rigid" in lower -> RacewayType.RMC
+        "imc" in lower -> RacewayType.IMC
+        "fmc" in lower -> RacewayType.FMC
+        else -> RacewayType.EMT
+    }
+
+    private fun detectTradeSize(lower: String): TradeSize = when {
+        "3-1/2" in lower || "3.5" in lower -> TradeSize.SIZE_3_1_2
+        "2-1/2" in lower || "2.5" in lower -> TradeSize.SIZE_2_1_2
+        "1-1/2" in lower || "1.5" in lower -> TradeSize.SIZE_1_1_2
+        "1-1/4" in lower || "1.25" in lower -> TradeSize.SIZE_1_1_4
+        "3/4" in lower -> TradeSize.SIZE_3_4
+        "1/2" in lower -> TradeSize.SIZE_1_2
+        Regex("""(?<![/\-\d])4(?:\s*in|")""").containsMatchIn(lower) -> TradeSize.SIZE_4
+        Regex("""(?<![/\-\d])3(?:\s*in|")""").containsMatchIn(lower) -> TradeSize.SIZE_3
+        Regex("""(?<![/\-\d])2(?:\s*in|")""").containsMatchIn(lower) -> TradeSize.SIZE_2
+        else -> TradeSize.SIZE_1
+    }
+
+    private fun detectVoltage(lower: String): Double = when {
+        "480" in lower -> 480.0
+        "277" in lower -> 277.0
+        "240" in lower -> 240.0
+        "120" in lower -> 120.0
+        else -> 208.0
     }
 
     private fun extractBundleFromText(lower: String): List<ConductorBundleItem> {
@@ -258,27 +259,28 @@ class FirebaseAiPanelAnalyzer(private val context: Context) {
         return items
     }
 
-    private fun tokenToGauge(token: String): WireGauge = when (token) {
-        "14" -> WireGauge.AWG_14
-        "12" -> WireGauge.AWG_12
-        "10" -> WireGauge.AWG_10
-        "8" -> WireGauge.AWG_8
-        "6" -> WireGauge.AWG_6
-        "4" -> WireGauge.AWG_4
-        "3" -> WireGauge.AWG_3
-        "2" -> WireGauge.AWG_2
-        "1" -> WireGauge.AWG_1
-        "1/0" -> WireGauge.AWG_1_0
-        "2/0" -> WireGauge.AWG_2_0
-        "3/0" -> WireGauge.AWG_3_0
-        "4/0" -> WireGauge.AWG_4_0
-        "250" -> WireGauge.KCMIL_250
-        "300" -> WireGauge.KCMIL_300
-        "350" -> WireGauge.KCMIL_350
-        "400" -> WireGauge.KCMIL_400
-        "500" -> WireGauge.KCMIL_500
-        else -> WireGauge.AWG_12
-    }
+    private val gaugeTokenMap = mapOf(
+        "14" to WireGauge.AWG_14,
+        "12" to WireGauge.AWG_12,
+        "10" to WireGauge.AWG_10,
+        "8" to WireGauge.AWG_8,
+        "6" to WireGauge.AWG_6,
+        "4" to WireGauge.AWG_4,
+        "3" to WireGauge.AWG_3,
+        "2" to WireGauge.AWG_2,
+        "1" to WireGauge.AWG_1,
+        "1/0" to WireGauge.AWG_1_0,
+        "2/0" to WireGauge.AWG_2_0,
+        "3/0" to WireGauge.AWG_3_0,
+        "4/0" to WireGauge.AWG_4_0,
+        "250" to WireGauge.KCMIL_250,
+        "300" to WireGauge.KCMIL_300,
+        "350" to WireGauge.KCMIL_350,
+        "400" to WireGauge.KCMIL_400,
+        "500" to WireGauge.KCMIL_500,
+    )
+
+    private fun tokenToGauge(token: String): WireGauge = gaugeTokenMap[token] ?: WireGauge.AWG_12
 
     private fun mapDtoToResult(
         dto: PanelScheduleExtractionDto,

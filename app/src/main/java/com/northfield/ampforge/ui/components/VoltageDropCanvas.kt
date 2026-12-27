@@ -66,48 +66,7 @@ fun VoltageDropViewport(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column {
-                    Text(
-                        text = String.format(Locale.US, "%.2f%%", result.voltageDropPercent),
-                        style = TabularReadoutLarge,
-                        color = statusColor,
-                        modifier = Modifier.testTag("text_voltage_drop_percent"),
-                    )
-                    Text(
-                        text = String.format(
-                            Locale.US,
-                            "Drop %.2fV · Load %.1fV",
-                            result.voltageDropVolts,
-                            result.loadVoltage,
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = statusColor,
-                    )
-                    Text(
-                        text = String.format(
-                            Locale.US,
-                            "Z_eff %.4f Ω/kft",
-                            result.effectiveImpedanceOhmPerKft,
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
+            VoltageDropHeader(result = result, statusColor = statusColor, statusText = statusText)
             Spacer(modifier = Modifier.height(10.dp))
             VoltageDropThresholdBar(
                 dropPercent = result.voltageDropPercent,
@@ -117,77 +76,146 @@ fun VoltageDropViewport(
                     .height(26.dp)
                     .testTag("canvas_voltage_drop"),
             )
-
             Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "One-Way Length: ${result.input.lengthFeet.roundToInt()} ft",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.testTag("text_feeder_length"),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilledTonalButton(
-                        onClick = { onLengthChange((result.input.lengthFeet - 25.0).coerceAtLeast(10.0)) },
-                        modifier = Modifier.testTag("btn_length_minus"),
-                    ) {
-                        Text("-25ft")
-                    }
-                    FilledTonalButton(
-                        onClick = { onLengthChange((result.input.lengthFeet + 25.0).coerceAtMost(1000.0)) },
-                        modifier = Modifier.testTag("btn_length_plus"),
-                    ) {
-                        Text("+25ft")
-                    }
-                }
-            }
-
-            Slider(
-                value = result.input.lengthFeet.toFloat().coerceIn(10f, 1000f),
-                onValueChange = { raw ->
-                    val snapped = raw.roundToInt().toDouble()
-                    val detent = (snapped / 25.0).roundToInt()
-                    if (detent != lastDetent.intValue) {
-                        lastDetent.intValue = detent
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                    onLengthChange(snapped)
-                },
-                valueRange = 10f..1000f,
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                ),
-                modifier = Modifier.testTag("slider_feeder_length"),
+            LengthScrubControls(
+                lengthFeet = result.input.lengthFeet,
+                lastDetent = lastDetent.intValue,
+                onUpdateDetent = { lastDetent.intValue = it },
+                onHapticTick = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
+                onLengthChange = onLengthChange,
             )
+            VoltageDropFooterMetrics(result = result)
+        }
+    }
+}
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+@Composable
+private fun VoltageDropHeader(
+    result: VoltageDropResult,
+    statusColor: androidx.compose.ui.graphics.Color,
+    statusText: String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text(
+                text = String.format(Locale.US, "%.2f%%", result.voltageDropPercent),
+                style = TabularReadoutLarge,
+                color = statusColor,
+                modifier = Modifier.testTag("text_voltage_drop_percent"),
+            )
+            Text(
+                text = String.format(
+                    Locale.US,
+                    "Drop %.2fV · Load %.1fV",
+                    result.voltageDropVolts,
+                    result.loadVoltage,
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = statusText,
+                style = MaterialTheme.typography.labelSmall,
+                color = statusColor,
+            )
+            Text(
+                text = String.format(
+                    Locale.US,
+                    "Z_eff %.4f Ω/kft",
+                    result.effectiveImpedanceOhmPerKft,
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LengthScrubControls(
+    lengthFeet: Double,
+    lastDetent: Int,
+    onUpdateDetent: (Int) -> Unit,
+    onHapticTick: () -> Unit,
+    onLengthChange: (Double) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "One-Way Length: ${lengthFeet.roundToInt()} ft",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.testTag("text_feeder_length"),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilledTonalButton(
+                onClick = { onLengthChange((lengthFeet - 25.0).coerceAtLeast(10.0)) },
+                modifier = Modifier.testTag("btn_length_minus"),
             ) {
-                Text(
-                    text = "R: ${String.format(Locale.US, "%.3f", result.resistanceOhmPerKft)} Ω/kft",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "X: ${String.format(Locale.US, "%.3f", result.reactanceOhmPerKft)} Ω/kft",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "75°C Amp: ${result.ampacity75C}A",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text("-25ft")
+            }
+            FilledTonalButton(
+                onClick = { onLengthChange((lengthFeet + 25.0).coerceAtMost(1000.0)) },
+                modifier = Modifier.testTag("btn_length_plus"),
+            ) {
+                Text("+25ft")
             }
         }
+    }
+
+    Slider(
+        value = lengthFeet.toFloat().coerceIn(10f, 1000f),
+        onValueChange = { raw ->
+            val snapped = raw.roundToInt().toDouble()
+            val detent = (snapped / 25.0).roundToInt()
+            if (detent != lastDetent) {
+                onUpdateDetent(detent)
+                onHapticTick()
+            }
+            onLengthChange(snapped)
+        },
+        valueRange = 10f..1000f,
+        colors = SliderDefaults.colors(
+            thumbColor = MaterialTheme.colorScheme.primary,
+            activeTrackColor = MaterialTheme.colorScheme.primary,
+        ),
+        modifier = Modifier.testTag("slider_feeder_length"),
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VoltageDropFooterMetrics(result: VoltageDropResult) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = "R: ${String.format(Locale.US, "%.3f", result.resistanceOhmPerKft)} Ω/kft",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = "X: ${String.format(Locale.US, "%.3f", result.reactanceOhmPerKft)} Ω/kft",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = "75°C Amp: ${result.ampacity75C}A",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

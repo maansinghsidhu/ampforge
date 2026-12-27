@@ -83,25 +83,7 @@ fun ProPaywallSheet(
             }
 
             ProBenefitList()
-
-            when (val status = state.billingStatus) {
-                is BillingStatus.Pending -> Text(
-                    text = "Purchase pending confirmation for ${status.productId}.",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                is BillingStatus.Error -> Text(
-                    text = status.message,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                is BillingStatus.Restored -> Text(
-                    text = if (status.active) "Active Pro license restored." else "No active Play purchases found.",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                else -> Unit
-            }
+            BillingStatusBanner(status = state.billingStatus)
 
             state.proCatalog.forEach { sku ->
                 ProSkuCard(
@@ -124,28 +106,60 @@ fun ProPaywallSheet(
             }
 
             HorizontalDivider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("QA / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        text = "Evaluate Pro PDF submittals, AI scan & multi-job archive offline.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = state.preferences.proPreviewEnabled,
-                    onCheckedChange = onToggleProPreview,
-                    modifier = Modifier.testTag("pro_preview_switch"),
-                )
-            }
+            ProPreviewRow(
+                enabled = state.preferences.proPreviewEnabled,
+                onToggle = onToggleProPreview,
+            )
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+}
+
+@Composable
+private fun BillingStatusBanner(status: BillingStatus) {
+    when (status) {
+        is BillingStatus.Pending -> Text(
+            text = "Purchase pending confirmation for ${status.productId}.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        is BillingStatus.Error -> Text(
+            text = status.message,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        is BillingStatus.Restored -> Text(
+            text = if (status.active) "Active Pro license restored." else "No active Play purchases found.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        else -> Unit
+    }
+}
+
+@Composable
+private fun ProPreviewRow(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("QA / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = "Evaluate Pro PDF submittals, AI scan & multi-job archive offline.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = enabled,
+            onCheckedChange = onToggle,
+            modifier = Modifier.testTag("pro_preview_switch"),
+        )
     }
 }
 

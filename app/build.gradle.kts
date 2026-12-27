@@ -25,20 +25,19 @@ fun resolveKeystoreFile(pathValue: String?): File? {
     return if (rootRelative.exists()) rootRelative else null
 }
 
-val releaseStorePath = System.getenv("PLAY_KEYSTORE_PATH")
-    ?: keystoreProps.getProperty("storeFile")
+val releaseStorePath = System.getenv("PLAY_KEYSTORE_PATH") ?: keystoreProps.getProperty("storeFile")
 val releaseStoreFile = resolveKeystoreFile(releaseStorePath)
-val releaseStorePassword = System.getenv("PLAY_KEYSTORE_PASSWORD")
-    ?: keystoreProps.getProperty("storePassword")
-val releaseKeyAlias = System.getenv("PLAY_KEY_ALIAS")
-    ?: keystoreProps.getProperty("keyAlias")
-val releaseKeyPassword = System.getenv("PLAY_KEY_PASSWORD")
-    ?: keystoreProps.getProperty("keyPassword")
+val releaseStorePassword =
+    System.getenv("PLAY_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
+val releaseKeyAlias = System.getenv("PLAY_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
+val releaseKeyPassword =
+    System.getenv("PLAY_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
 
-val hasReleaseSigning = releaseStoreFile != null &&
-    !releaseStorePassword.isNullOrBlank() &&
-    !releaseKeyAlias.isNullOrBlank() &&
-    !releaseKeyPassword.isNullOrBlank()
+val hasReleaseSigning =
+    releaseStoreFile != null &&
+        !releaseStorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "com.northfield.ampforge"
@@ -95,10 +94,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -119,6 +114,9 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.maxHeapSize = "2g"
+            it.testLogging {
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
         }
     }
 
@@ -143,6 +141,12 @@ detekt {
     parallel = true
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 spotless {
     kotlin {
         target("src/**/*.kt")
@@ -150,12 +154,19 @@ spotless {
         ktlint("1.5.0").editorConfigOverride(
             mapOf(
                 "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
+                "ktlint_standard_multiline-expression-wrapping" to "disabled",
+                "ktlint_standard_trailing-comma-on-call-site" to "disabled",
+                "ktlint_standard_trailing-comma-on-declaration-site" to "disabled",
             ),
         )
     }
     kotlinGradle {
         target("*.gradle.kts")
-        ktlint("1.5.0")
+        ktlint("1.5.0").editorConfigOverride(
+            mapOf(
+                "ktlint_standard_multiline-expression-wrapping" to "disabled",
+            ),
+        )
     }
 }
 
