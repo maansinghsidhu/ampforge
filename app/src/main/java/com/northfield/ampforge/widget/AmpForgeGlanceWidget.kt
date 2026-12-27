@@ -28,6 +28,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.northfield.ampforge.MainActivity
+import com.northfield.ampforge.R
 import com.northfield.ampforge.data.local.AppPreferencesDataStore
 import com.northfield.ampforge.data.local.UserPreferences
 import java.util.Locale
@@ -73,7 +74,7 @@ private fun PinnedConduitWidgetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "AMPFORGE",
+                text = context.getString(R.string.brand_wordmark),
                 style = TextStyle(
                     color = ColorProvider(Color(0xFFFF8A3D)),
                     fontSize = 11.sp,
@@ -104,7 +105,7 @@ private fun PinnedConduitWidgetContent(
             ),
         )
         Text(
-            text = "$fillFormatted Fill · ${prefs.pinnedJobTitle}",
+            text = context.getString(R.string.widget_fill_format, fillFormatted, prefs.pinnedJobTitle),
             style = TextStyle(
                 color = ColorProvider(Color(0xFFA5B3C2)),
                 fontSize = 12.sp,

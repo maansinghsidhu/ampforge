@@ -36,8 +36,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.northfield.ampforge.R
 import com.northfield.ampforge.domain.model.ConductorMaterial
 import com.northfield.ampforge.domain.model.PhaseSystem
 import com.northfield.ampforge.domain.model.VoltageDropInput
@@ -72,7 +74,7 @@ fun VoltageDropPane(
         ) {
             Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Save Feeder Run to Clipboard")
+            Text(stringResource(R.string.action_save_feeder_run))
         }
     }
 }
@@ -100,7 +102,7 @@ private fun PhaseVoltageCard(
         shape = RoundedCornerShape(14.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("System Phase & Voltage", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.section_phase_voltage), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PhaseSystem.entries.forEach { phase ->
                     FilterChip(
@@ -133,7 +135,7 @@ private fun PhaseVoltageCard(
                         ampsText = filtered
                         filtered.toDoubleOrNull()?.let { onAction(VoltageDropAction.ChangeLoadAmps(it)) }
                     },
-                    label = { Text("Load (A)") },
+                    label = { Text(stringResource(R.string.label_load_amps)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier
@@ -141,7 +143,7 @@ private fun PhaseVoltageCard(
                         .testTag("input_load_amps"),
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Power Factor", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.label_power_factor), style = MaterialTheme.typography.labelSmall)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(listOf(0.80, 0.85, 0.90, 0.95, 1.00)) { pf ->
                             FilterChip(
@@ -175,7 +177,7 @@ private fun FeederConductorCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Feeder Conductor",
+                    text = stringResource(R.string.section_feeder_conductor),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -231,7 +233,7 @@ private fun CuVsAlMatrixCard(result: VoltageDropResult) {
         shape = RoundedCornerShape(14.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Cu vs. Al Comparison Matrix (75°C)", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.section_cu_al_matrix), style = MaterialTheme.typography.titleSmall)
             result.cuVsAlComparison.forEachIndexed { idx, row ->
                 if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(

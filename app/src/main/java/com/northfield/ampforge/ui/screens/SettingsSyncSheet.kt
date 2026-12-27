@@ -74,7 +74,7 @@ fun SettingsSyncSheet(
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Settings & Crew Cloud Sync", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
             AppearanceSection(
                 themeMode = state.preferences.themeMode,
                 useDynamicColor = state.preferences.useDynamicColor,
@@ -123,7 +123,7 @@ private fun AppearanceSection(
     onDynamicColorChange: (Boolean) -> Unit,
     onNecEditionChange: (NecEdition) -> Unit,
 ) {
-    Text("Appearance", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.settings_appearance), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         ThemeMode.entries.forEach { mode ->
             FilterChip(
@@ -139,7 +139,7 @@ private fun AppearanceSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Material You Dynamic Color",
+            text = stringResource(R.string.settings_dynamic_color),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
@@ -148,7 +148,7 @@ private fun AppearanceSection(
             onCheckedChange = onDynamicColorChange,
         )
     }
-    Text("NEC Reference Edition", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.settings_nec_edition), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NecEdition.entries.forEach { edition ->
             FilterChip(
@@ -167,19 +167,19 @@ private fun BackupJsonSection(
     onOpenPaywall: () -> Unit,
 ) {
     var importJsonText by rememberSaveable { mutableStateOf("") }
-    Text("Local Backup (JSON)", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.settings_local_backup), style = MaterialTheme.typography.titleSmall)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onExportJsonBackup, modifier = Modifier.weight(1f)) {
-            Text("Export JSON")
+            Text(stringResource(R.string.action_export_json))
         }
         OutlinedButton(onClick = onOpenPaywall, modifier = Modifier.weight(1f)) {
-            Text("Manage Pro")
+            Text(stringResource(R.string.action_manage_pro))
         }
     }
     OutlinedTextField(
         value = importJsonText,
         onValueChange = { importJsonText = it },
-        label = { Text("Paste Backup JSON to Restore") },
+        label = { Text(stringResource(R.string.label_paste_backup_json)) },
         minLines = 2,
         maxLines = 4,
         modifier = Modifier.fillMaxWidth(),
@@ -192,7 +192,7 @@ private fun BackupJsonSection(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Import Backup")
+            Text(stringResource(R.string.action_import_backup))
         }
     }
 }
@@ -209,14 +209,14 @@ private fun CloudSyncCard(
 
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Optional Crew Cloud Sync (Firebase)", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.settings_cloud_sync_title), style = MaterialTheme.typography.titleSmall)
             Text(
                 text = when {
                     !state.cloudState.isFirebaseConfigured ->
-                        "Offline-ready mode (Firebase config absent in preview build)."
+                        stringResource(R.string.settings_cloud_unconfigured)
                     state.cloudState.signedInUid != null ->
                         "Signed in as ${state.cloudState.email ?: state.cloudState.signedInUid}"
-                    else -> "Not signed in. All NEC tools & Room storage work 100% offline."
+                    else -> stringResource(R.string.settings_cloud_offline)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -231,18 +231,22 @@ private fun CloudSyncCard(
                         enabled = state.cloudState.isFirebaseConfigured,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Sign In with Google")
+                        Text(stringResource(R.string.action_sign_in_google))
                     }
                 } else {
                     OutlinedButton(onClick = onSignOutCloud, modifier = Modifier.weight(1f)) {
-                        Text("Sign Out")
+                        Text(stringResource(R.string.action_sign_out))
                     }
                     Button(
                         onClick = onSyncNow,
                         enabled = !state.cloudState.isSyncing,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text(if (state.cloudState.isSyncing) "Syncing..." else "Sync Now")
+                        Text(
+                            stringResource(
+                                if (state.cloudState.isSyncing) R.string.action_syncing else R.string.action_sync_now,
+                            ),
+                        )
                     }
                 }
             }
@@ -251,7 +255,7 @@ private fun CloudSyncCard(
                     onClick = { confirmDelete = true },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("Delete Cloud Account & Synced Data")
+                    Text(stringResource(R.string.action_delete_cloud_account))
                 }
             }
         }
@@ -260,12 +264,9 @@ private fun CloudSyncCard(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete Cloud Account?") },
+            title = { Text(stringResource(R.string.dialog_delete_cloud_title)) },
             text = {
-                Text(
-                    "This permanently deletes your AmpForge cloud records and Firebase account. " +
-                        "Local Room jobs on this device are preserved.",
-                )
+                Text(stringResource(R.string.dialog_delete_cloud_body))
             },
             confirmButton = {
                 Button(
@@ -275,12 +276,12 @@ private fun CloudSyncCard(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("Delete Account")
+                    Text(stringResource(R.string.action_delete_account))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )
