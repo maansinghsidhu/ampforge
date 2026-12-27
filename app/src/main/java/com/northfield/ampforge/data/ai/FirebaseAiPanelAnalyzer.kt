@@ -15,6 +15,7 @@ import com.northfield.ampforge.domain.model.InsulationType
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.domain.model.WireGauge
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -102,7 +103,9 @@ class FirebaseAiPanelAnalyzer(private val context: Context) {
             .getOrDefault(false)
 
         if (firebaseInitialized) {
-            val live = runCatching { invokeGemini(scheduleNotes, photoBitmap) }.getOrNull()
+            val live = runCatching { invokeGemini(scheduleNotes, photoBitmap) }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
             if (live != null) return@withContext live
         }
 

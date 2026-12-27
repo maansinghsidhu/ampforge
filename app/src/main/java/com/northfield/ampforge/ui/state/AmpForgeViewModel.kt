@@ -3,9 +3,12 @@ package com.northfield.ampforge.ui.state
 import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.northfield.ampforge.data.ai.FirebaseAiPanelAnalyzer
 import com.northfield.ampforge.data.ai.PanelExtractionResult
 import com.northfield.ampforge.data.billing.AppTier
@@ -59,9 +62,10 @@ class AmpForgeViewModel(
     private val entitlementRepository: EntitlementRepository,
     private val aiAnalyzer: FirebaseAiPanelAnalyzer,
     private val cloudSyncRepository: CloudSyncRepository,
+    private val savedStateHandle: SavedStateHandle? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AmpForgeUiState())
+    private val _uiState = MutableStateFlow(WorkbenchReducers.restoreState(savedStateHandle))
     val uiState: StateFlow<AmpForgeUiState> = _uiState.asStateFlow()
 
     init {
@@ -113,7 +117,13 @@ class AmpForgeViewModel(
         }
     }
 
-    fun selectTab(tab: WorkbenchTab) = _uiState.update { it.copy(activeTab = tab) }
+    fun selectTab(tab: WorkbenchTab) {
+        _uiState.update { current ->
+            current.copy(activeTab = tab).also { next ->
+                WorkbenchReducers.persistState(savedStateHandle, next)
+            }
+        }
+    }
 
     fun setModal(modal: ActiveModalSheet) = _uiState.update { it.copy(activeModal = modal) }
 
@@ -123,7 +133,11 @@ class AmpForgeViewModel(
             ConduitAction.ShareTakeoff -> prepareShareOrCsv(isCsv = false)
             ConduitAction.ExportCsv -> prepareShareOrCsv(isCsv = true)
             ConduitAction.ExportPdf -> exportSubmittalPdf(context)
-            else -> _uiState.update { WorkbenchReducers.reduceConduit(it, action) }
+            else -> _uiState.update {
+                WorkbenchReducers.reduceConduit(it, action).also { next ->
+                    WorkbenchReducers.persistState(savedStateHandle, next)
+                }
+            }
         }
     }
 
@@ -473,8 +487,16 @@ class AmpForgeViewModel(
         signInContext: Context? = null,
         signOut: Boolean = false,
         syncNow: Boolean = false,
+        deleteAccount: Boolean = false,
     ) {
         when {
+            deleteAccount -> viewModelScope.launch {
+                cloudSyncRepository.deleteAccountAndData()
+                    .onSuccess { _uiState.update { it.copy(snackbarMessage = "Cloud account deleted.") } }
+                    .onFailure { err ->
+                        _uiState.update { it.copy(snackbarMessage = err.message ?: "Account deletion failed.") }
+                    }
+            }
             signOut -> cloudSyncRepository.signOut()
             signInContext != null -> viewModelScope.launch { cloudSyncRepository.signInWithGoogle(signInContext) }
             syncNow -> triggerCloudSync()
@@ -537,13 +559,14 @@ class AmpForgeViewModelFactory(
     private val entitlementRepository: EntitlementRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         val appContext = context.applicationContext
         val prefs = AppPreferencesDataStore(appContext)
         val db = AmpForgeDatabase.getInstance(appContext)
         val repo = AmpForgeRepository(appContext, db, prefs)
         val ai = FirebaseAiPanelAnalyzer(appContext)
         val cloud = CloudSyncRepository(appContext)
-        return AmpForgeViewModel(repo, prefs, entitlementRepository, ai, cloud) as T
+        val savedStateHandle = extras.createSavedStateHandle()
+        return AmpForgeViewModel(repo, prefs, entitlementRepository, ai, cloud, savedStateHandle) as T
     }
 }

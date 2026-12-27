@@ -13,10 +13,12 @@ import com.northfield.ampforge.BuildConfig
 import com.northfield.ampforge.domain.model.CustomWirePreset
 import com.northfield.ampforge.domain.model.SavedConduitJob
 import com.northfield.ampforge.domain.model.SavedFeederRun
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
@@ -86,9 +88,10 @@ class CloudSyncRepository(private val context: Context) {
             val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
             auth.signInWithCredential(firebaseCred).await()
             refreshAuthSnapshot()
-            _state.value = _state.value.copy(statusMessage = "Signed in for crew cloud sync.")
+            _state.update { it.copy(statusMessage = "Signed in for crew cloud sync.") }
         }.onFailure { err ->
-            _state.value = _state.value.copy(statusMessage = err.message ?: "Sign-in cancelled.")
+            if (err is CancellationException) throw err
+            _state.update { it.copy(statusMessage = err.message ?: "Sign-in cancelled.") }
         }
     }
 
@@ -98,6 +101,31 @@ class CloudSyncRepository(private val context: Context) {
             isFirebaseConfigured = isFirebaseAvailable(),
             statusMessage = "Signed out. Local Room clipboard remains intact.",
         )
+    }
+
+    suspend fun deleteAccountAndData(): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val auth = getTenantAuth() ?: error("Firebase is not configured.")
+            val user = auth.currentUser ?: error("No signed-in cloud account.")
+            val db = getNamedFirestore()
+            if (db != null) {
+                val userDoc = db.collection("users").document(user.uid)
+                val collections = listOf("conduit_jobs", "feeder_runs", "custom_wire_presets")
+                collections.forEach { col ->
+                    val docs = userDoc.collection("records").document(col).collection("items").get().await()
+                    docs.documents.forEach { it.reference.delete().await() }
+                }
+                userDoc.delete().await()
+            }
+            user.delete().await()
+            _state.value = CloudAccountState(
+                isFirebaseConfigured = isFirebaseAvailable(),
+                statusMessage = "Cloud account & synced records deleted.",
+            )
+        }.onFailure { err ->
+            if (err is CancellationException) throw err
+            _state.update { it.copy(statusMessage = err.message ?: "Account deletion failed.") }
+        }
     }
 
     suspend fun syncJobsAndPresets(
@@ -111,7 +139,7 @@ class CloudSyncRepository(private val context: Context) {
             val db = getNamedFirestore()
                 ?: error("Cloud Firestore unavailable.")
 
-            _state.value = _state.value.copy(isSyncing = true, statusMessage = "Syncing to AmpForge cloud...")
+            _state.update { it.copy(isSyncing = true, statusMessage = "Syncing to AmpForge cloud...") }
             var syncedCount = 0
 
             val userDoc = db.collection("users").document(uid)
@@ -178,16 +206,21 @@ class CloudSyncRepository(private val context: Context) {
                 syncedCount++
             }
 
-            _state.value = _state.value.copy(
-                isSyncing = false,
-                statusMessage = "Synced $syncedCount items to Firestore (${BuildConfig.FIRESTORE_DATABASE_ID}).",
-            )
+            _state.update {
+                it.copy(
+                    isSyncing = false,
+                    statusMessage = "Synced $syncedCount items to Firestore (${BuildConfig.FIRESTORE_DATABASE_ID}).",
+                )
+            }
             syncedCount
         }.onFailure { err ->
-            _state.value = _state.value.copy(
-                isSyncing = false,
-                statusMessage = err.message ?: "Cloud sync failed.",
-            )
+            if (err is CancellationException) throw err
+            _state.update {
+                it.copy(
+                    isSyncing = false,
+                    statusMessage = err.message ?: "Cloud sync failed.",
+                )
+            }
         }
     }
 

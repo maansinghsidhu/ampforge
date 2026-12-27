@@ -1,9 +1,11 @@
 package com.northfield.ampforge.ui.state
 
+import androidx.lifecycle.SavedStateHandle
 import com.northfield.ampforge.data.ai.PanelExtractionResult
 import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.data.billing.BillingStatus
 import com.northfield.ampforge.data.billing.ProSkuOption
+import com.northfield.ampforge.data.local.ThemeMode
 import com.northfield.ampforge.data.local.UserPreferences
 import com.northfield.ampforge.data.remote.CloudAccountState
 import com.northfield.ampforge.domain.engine.NecCalculator
@@ -12,6 +14,7 @@ import com.northfield.ampforge.domain.model.ConductorMaterial
 import com.northfield.ampforge.domain.model.ConduitFillResult
 import com.northfield.ampforge.domain.model.CustomWirePreset
 import com.northfield.ampforge.domain.model.InsulationType
+import com.northfield.ampforge.domain.model.NecEdition
 import com.northfield.ampforge.domain.model.PhaseSystem
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.SavedConduitJob
@@ -45,6 +48,19 @@ sealed interface VoltageDropAction {
     data class SelectConductor(val material: ConductorMaterial, val gauge: WireGauge) : VoltageDropAction
     data class SelectParallelSets(val sets: Int) : VoltageDropAction
     data object SaveRun : VoltageDropAction
+}
+
+sealed interface SettingsAction {
+    data class SetThemeMode(val mode: ThemeMode) : SettingsAction
+    data class SetDynamicColor(val enabled: Boolean) : SettingsAction
+    data class SetNecEdition(val edition: NecEdition) : SettingsAction
+    data object SignInGoogle : SettingsAction
+    data object SignOutCloud : SettingsAction
+    data object SyncNow : SettingsAction
+    data object DeleteCloudAccount : SettingsAction
+    data object ExportJsonBackup : SettingsAction
+    data class ImportJsonBackup(val rawJson: String) : SettingsAction
+    data object OpenPaywall : SettingsAction
 }
 
 enum class WorkbenchTab(val label: String) {
@@ -216,4 +232,39 @@ internal object WorkbenchReducers {
                 necEdition = current.preferences.necEdition,
             ),
         )
+
+    fun restoreState(handle: SavedStateHandle?): AmpForgeUiState {
+        if (handle == null) return AmpForgeUiState()
+        val base = AmpForgeUiState()
+        val tab = handle.get<String>("active_tab")
+            ?.let { runCatching { WorkbenchTab.valueOf(it) }.getOrNull() }
+            ?: base.activeTab
+        val raceway = handle.get<String>("raceway")
+            ?.let { runCatching { RacewayType.valueOf(it) }.getOrNull() }
+            ?: base.racewayType
+        val size = handle.get<String>("trade_size")
+            ?.let { runCatching { TradeSize.valueOf(it) }.getOrNull() }
+            ?: base.tradeSize
+        val restored = base.copy(
+            activeTab = tab,
+            jobName = handle.get<String>("job_name") ?: base.jobName,
+            locationTag = handle.get<String>("location_tag") ?: base.locationTag,
+            racewayType = raceway,
+            tradeSize = size,
+            ambientTempC = handle.get<Int>("ambient_c") ?: base.ambientTempC,
+            isNipple = handle.get<Boolean>("is_nipple") ?: base.isNipple,
+        )
+        return recalcConduit(restored)
+    }
+
+    fun persistState(handle: SavedStateHandle?, state: AmpForgeUiState) {
+        if (handle == null) return
+        handle["active_tab"] = state.activeTab.name
+        handle["job_name"] = state.jobName
+        handle["location_tag"] = state.locationTag
+        handle["raceway"] = state.racewayType.name
+        handle["trade_size"] = state.tradeSize.name
+        handle["ambient_c"] = state.ambientTempC
+        handle["is_nipple"] = state.isNipple
+    }
 }

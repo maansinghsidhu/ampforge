@@ -13,6 +13,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.northfield.ampforge.BuildConfig
 import com.northfield.ampforge.data.local.AppPreferencesDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class AppTier {
@@ -97,7 +99,7 @@ class PlayEntitlementRepository(
     override val catalog: StateFlow<List<ProSkuOption>> = _catalog.asStateFlow()
 
     override val tier: StateFlow<AppTier> = combine(purchasedPro, previewFlow) { bought, preview ->
-        if (bought || preview) AppTier.PRO else AppTier.FREE
+        if (bought || (BuildConfig.DEBUG && preview)) AppTier.PRO else AppTier.FREE
     }.stateIn(scope, SharingStarted.Eagerly, AppTier.FREE)
 
     private val purchasesUpdatedListener = PurchasesUpdatedListener { result, purchases ->
@@ -186,7 +188,13 @@ class PlayEntitlementRepository(
         val details = option?.productDetails
         if (!billingClient.isReady || details == null) {
             _billingStatus.value = BillingStatus.Error(
-                "Play Billing catalog unavailable in this environment. Toggle QA Pro Preview to test Pro features.",
+                "Google Play Billing is unavailable in this environment.",
+            )
+            return
+        }
+        if (option.isSubscription && option.offerToken.isNullOrBlank()) {
+            _billingStatus.value = BillingStatus.Error(
+                "Subscription offer is currently unavailable in Google Play.",
             )
             return
         }
@@ -203,8 +211,22 @@ class PlayEntitlementRepository(
     }
 
     override suspend fun setProPreviewEnabled(enabled: Boolean) {
+        if (!BuildConfig.DEBUG) return
         previewFlow.value = enabled
         prefs.setProPreviewEnabled(enabled)
+    }
+
+    companion object {
+        @Volatile
+        private var instance: PlayEntitlementRepository? = null
+
+        fun getInstance(
+            context: Context,
+            prefs: AppPreferencesDataStore,
+        ): PlayEntitlementRepository =
+            instance ?: synchronized(this) {
+                instance ?: PlayEntitlementRepository(context.applicationContext, prefs).also { instance = it }
+            }
     }
 
     private fun queryCatalogAndPurchases() {
@@ -235,23 +257,25 @@ class PlayEntitlementRepository(
     private fun mergeProductDetails(detailsList: List<ProductDetails>) {
         if (detailsList.isEmpty()) return
         val byId = detailsList.associateBy { it.productId }
-        _catalog.value = _catalog.value.map { existing ->
-            val details = byId[existing.productId] ?: return@map existing
-            if (existing.isSubscription) {
-                val offer = details.subscriptionOfferDetails?.firstOrNull()
-                val formatted = offer?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
-                    ?: existing.fallbackPrice
-                existing.copy(
-                    formattedPrice = formatted,
-                    productDetails = details,
-                    offerToken = offer?.offerToken,
-                )
-            } else {
-                val formatted = details.oneTimePurchaseOfferDetails?.formattedPrice ?: existing.fallbackPrice
-                existing.copy(
-                    formattedPrice = formatted,
-                    productDetails = details,
-                )
+        _catalog.update { current ->
+            current.map { existing ->
+                val details = byId[existing.productId] ?: return@map existing
+                if (existing.isSubscription) {
+                    val offer = details.subscriptionOfferDetails?.firstOrNull()
+                    val formatted = offer?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice
+                        ?: existing.fallbackPrice
+                    existing.copy(
+                        formattedPrice = formatted,
+                        productDetails = details,
+                        offerToken = offer?.offerToken,
+                    )
+                } else {
+                    val formatted = details.oneTimePurchaseOfferDetails?.formattedPrice ?: existing.fallbackPrice
+                    existing.copy(
+                        formattedPrice = formatted,
+                        productDetails = details,
+                    )
+                }
             }
         }
     }

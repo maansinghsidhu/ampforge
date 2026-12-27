@@ -9,6 +9,7 @@ import android.graphics.pdf.PdfDocument
 import com.northfield.ampforge.domain.model.ConductorBundleItem
 import com.northfield.ampforge.domain.model.ConduitFillResult
 import com.northfield.ampforge.domain.model.VoltageDropResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -51,7 +52,7 @@ object PdfSubmittalGenerator {
             }
             document.close()
             outFile
-        }
+        }.onFailure { if (it is CancellationException) throw it }
     }
 
     private fun drawSubmittalPage(

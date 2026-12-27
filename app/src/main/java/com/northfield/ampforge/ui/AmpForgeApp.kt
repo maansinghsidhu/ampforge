@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,8 +66,11 @@ import com.northfield.ampforge.ui.screens.VoltageDropPane
 import com.northfield.ampforge.ui.state.ActiveModalSheet
 import com.northfield.ampforge.ui.state.AmpForgeUiState
 import com.northfield.ampforge.ui.state.AmpForgeViewModel
+import com.northfield.ampforge.ui.state.SettingsAction
 import com.northfield.ampforge.ui.state.WorkbenchTab
 import com.northfield.ampforge.ui.theme.AmpForgeTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -85,7 +89,14 @@ fun AmpForgeApp(viewModel: AmpForgeViewModel) {
     }
 
     LaunchedEffect(state.pendingShareText, state.pendingCsvExport, state.lastGeneratedPdf, state.pendingBackupJson) {
-        handlePendingExports(context, state) { viewModel.clearTransientEvents(exports = true) }
+        val hasExport = state.lastGeneratedPdf != null ||
+            state.pendingCsvExport != null ||
+            state.pendingShareText != null ||
+            state.pendingBackupJson != null
+        if (hasExport) {
+            handlePendingExports(context, state)
+            viewModel.clearTransientEvents(exports = true)
+        }
     }
 
     AmpForgeTheme(
@@ -147,14 +158,17 @@ private fun AmpForgeTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text("AMPFORGE", style = MaterialTheme.typography.headlineSmall)
                 Text(
                     text = stringResource(R.string.tagline_field),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+            Spacer(modifier = Modifier.width(8.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AssistChip(
@@ -209,7 +223,11 @@ private fun WorkbenchTabBar(
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = WorkbenchTab.entries.size),
                 modifier = Modifier.testTag("tab_${tab.name.lowercase()}"),
             ) {
-                Text(tab.label, maxLines = 1)
+                Text(
+                    text = tab.label,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -236,7 +254,8 @@ private fun SplitPaneClipboardShell(
                 Box(
                     modifier = Modifier
                         .weight(0.46f)
-                        .fillMaxHeight(),
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
                 ) {
                     ActiveTelemetryViewport(state = state, viewModel = viewModel)
                 }
@@ -349,40 +368,46 @@ private fun AmpForgeModals(
         ActiveModalSheet.SETTINGS -> SettingsSyncSheet(
             state = state,
             onDismiss = dismiss,
-            onThemeModeChange = { viewModel.updatePreference(themeMode = it) },
-            onDynamicColorChange = { viewModel.updatePreference(dynamicColor = it) },
-            onNecEditionChange = { viewModel.updatePreference(necEdition = it) },
-            onSignInGoogle = { viewModel.handleCloudSync(signInContext = context) },
-            onSignOutCloud = { viewModel.handleCloudSync(signOut = true) },
-            onSyncNow = { viewModel.handleCloudSync(syncNow = true) },
-            onExportJsonBackup = { viewModel.handleBackupJson(export = true) },
-            onImportJsonBackup = { viewModel.handleBackupJson(importRaw = it) },
-            onOpenPaywall = { viewModel.setModal(ActiveModalSheet.PAYWALL) },
+            onAction = { action ->
+                when (action) {
+                    is SettingsAction.SetThemeMode -> viewModel.updatePreference(themeMode = action.mode)
+                    is SettingsAction.SetDynamicColor -> viewModel.updatePreference(dynamicColor = action.enabled)
+                    is SettingsAction.SetNecEdition -> viewModel.updatePreference(necEdition = action.edition)
+                    SettingsAction.SignInGoogle -> viewModel.handleCloudSync(signInContext = context)
+                    SettingsAction.SignOutCloud -> viewModel.handleCloudSync(signOut = true)
+                    SettingsAction.SyncNow -> viewModel.handleCloudSync(syncNow = true)
+                    SettingsAction.DeleteCloudAccount -> viewModel.handleCloudSync(deleteAccount = true)
+                    SettingsAction.ExportJsonBackup -> viewModel.handleBackupJson(export = true)
+                    is SettingsAction.ImportJsonBackup -> viewModel.handleBackupJson(importRaw = action.rawJson)
+                    SettingsAction.OpenPaywall -> viewModel.setModal(ActiveModalSheet.PAYWALL)
+                }
+            },
         )
         ActiveModalSheet.NONE -> Unit
     }
 }
 
-private fun handlePendingExports(
+private suspend fun handlePendingExports(
     context: Context,
     state: AmpForgeUiState,
-    onConsumed: () -> Unit,
 ) {
     val pdf = state.lastGeneratedPdf
     val csv = state.pendingCsvExport
     val text = state.pendingShareText
     val backup = state.pendingBackupJson
 
-    if (pdf == null && csv == null && text == null && backup == null) return
-
     when {
         pdf != null -> shareFile(context, pdf, "application/pdf", "Share NEC PDF Submittal")
         csv != null -> {
-            val out = File(context.cacheDir, "ampforge_takeoff.csv").apply { writeText(csv) }
+            val out = withContext(Dispatchers.IO) {
+                File(context.cacheDir, "ampforge_takeoff.csv").apply { writeText(csv) }
+            }
             shareFile(context, out, "text/csv", "Share Take-Off CSV")
         }
         backup != null -> {
-            val out = File(context.cacheDir, "ampforge_backup.json").apply { writeText(backup) }
+            val out = withContext(Dispatchers.IO) {
+                File(context.cacheDir, "ampforge_backup.json").apply { writeText(backup) }
+            }
             shareFile(context, out, "application/json", "Share AmpForge Backup")
         }
         text != null -> {
@@ -393,7 +418,6 @@ private fun handlePendingExports(
             runCatching { context.startActivity(Intent.createChooser(intent, "Share Material Take-Off")) }
         }
     }
-    onConsumed()
 }
 
 private fun shareFile(

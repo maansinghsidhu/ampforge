@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +43,7 @@ import com.northfield.ampforge.domain.model.ConduitFillResult
 import com.northfield.ampforge.ui.theme.BlueprintGridDark
 import com.northfield.ampforge.ui.theme.BlueprintGridLight
 import com.northfield.ampforge.ui.theme.BlueprintOrangeGraphic
+import com.northfield.ampforge.ui.theme.LocalIsDarkTheme
 import com.northfield.ampforge.ui.theme.TabularReadoutLarge
 import java.util.Locale
 
@@ -53,7 +53,7 @@ fun ConduitPackingViewport(
     fillResult: ConduitFillResult,
     modifier: Modifier = Modifier,
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalIsDarkTheme.current
     val gridColor = if (isDark) BlueprintGridDark else BlueprintGridLight
     val animatedFill by animateFloatAsState(
         targetValue = fillResult.fillPercentage.toFloat().coerceIn(0f, 100f),
@@ -63,7 +63,7 @@ fun ConduitPackingViewport(
     val statusColor by animateColorAsState(
         targetValue = when {
             fillResult.isOverfilled -> MaterialTheme.colorScheme.error
-            fillResult.isJamRatioHazard -> BlueprintOrangeGraphic
+            fillResult.isJamRatioHazard -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.tertiary
         },
         label = "statusColorAnim",

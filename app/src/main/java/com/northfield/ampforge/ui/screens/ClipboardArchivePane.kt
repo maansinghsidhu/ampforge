@@ -105,7 +105,9 @@ fun ClipboardArchivePane(
             Text(
                 text = "Custom Wire Presets (${if (state.tier == AppTier.PRO) "Pro" else "Pro Lock"})",
                 style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
             )
+            Spacer(modifier = Modifier.width(8.dp))
             OutlinedButton(
                 onClick = onOpenNewPreset,
                 modifier = Modifier.testTag("btn_new_wire_preset"),

@@ -114,6 +114,9 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.maxHeapSize = "2g"
+            val roboRepo = System.getenv("ROBOLECTRIC_DEPENDENCY_REPO_URL")
+                ?: "https://maven-central.storage-download.googleapis.com/maven2"
+            it.systemProperty("robolectric.dependency.repo.url", roboRepo)
             it.testLogging {
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             }
@@ -133,6 +136,11 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// Prevent concurrent Room schema export race between debug/release KSP tasks
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter("kspDebugKotlin")
 }
 
 detekt {

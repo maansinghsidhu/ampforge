@@ -1,6 +1,8 @@
 package com.northfield.ampforge.ui.screens
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,19 +32,26 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import com.northfield.ampforge.BuildConfig
 import com.northfield.ampforge.R
 import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.data.billing.BillingStatus
 import com.northfield.ampforge.data.billing.ProSkuOption
 import com.northfield.ampforge.ui.state.AmpForgeUiState
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun ProPaywallSheet(
     state: AmpForgeUiState,
@@ -51,12 +61,15 @@ fun ProPaywallSheet(
     onToggleProPreview: (Boolean) -> Unit,
 ) {
     val activity = LocalActivity.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -107,12 +120,39 @@ fun ProPaywallSheet(
                 Text(stringResource(R.string.pro_restore))
             }
 
-            HorizontalDivider()
-            ProPreviewRow(
-                enabled = state.preferences.proPreviewEnabled,
-                onToggle = onToggleProPreview,
-            )
+            SubscriptionDisclosureSection()
+
+            if (BuildConfig.DEBUG) {
+                HorizontalDivider()
+                ProPreviewRow(
+                    enabled = state.preferences.proPreviewEnabled,
+                    onToggle = onToggleProPreview,
+                )
+            }
             Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionDisclosureSection() {
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "Subscriptions auto-renew via Google Play unless canceled at least 24 hours " +
+                "before the end of the current billing period. Manage or cancel anytime in Google Play.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+            onClick = {
+                val uri = Uri.parse(
+                    "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#ampforge",
+                )
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+            },
+        ) {
+            Text("Terms & Privacy Policy")
         }
     }
 }
@@ -214,7 +254,7 @@ private fun ProSkuCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(sku.title, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = if (sku.isBestValue) "Best Value · Save 41%" else sku.billingCycleLabel,
+                    text = if (sku.isBestValue) "Best Value · Annual Plan" else sku.billingCycleLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (sku.isBestValue) {
                         MaterialTheme.colorScheme.primary
