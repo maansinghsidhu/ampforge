@@ -4,6 +4,7 @@ import com.northfield.ampforge.data.ai.PanelExtractionResult
 import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.data.billing.BillingStatus
 import com.northfield.ampforge.data.billing.ProSkuOption
+import com.northfield.ampforge.data.local.ThemeMode
 import com.northfield.ampforge.data.local.UserPreferences
 import com.northfield.ampforge.data.remote.CloudAccountState
 import com.northfield.ampforge.domain.engine.NecCalculator
@@ -12,6 +13,7 @@ import com.northfield.ampforge.domain.model.ConductorMaterial
 import com.northfield.ampforge.domain.model.ConduitFillResult
 import com.northfield.ampforge.domain.model.CustomWirePreset
 import com.northfield.ampforge.domain.model.InsulationType
+import com.northfield.ampforge.domain.model.NecEdition
 import com.northfield.ampforge.domain.model.PhaseSystem
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.SavedConduitJob
@@ -45,6 +47,19 @@ sealed interface VoltageDropAction {
     data class SelectConductor(val material: ConductorMaterial, val gauge: WireGauge) : VoltageDropAction
     data class SelectParallelSets(val sets: Int) : VoltageDropAction
     data object SaveRun : VoltageDropAction
+}
+
+sealed interface SettingsAction {
+    data class SetThemeMode(val mode: ThemeMode) : SettingsAction
+    data class SetDynamicColor(val enabled: Boolean) : SettingsAction
+    data class SetNecEdition(val edition: NecEdition) : SettingsAction
+    data object SignInGoogle : SettingsAction
+    data object SignOutCloud : SettingsAction
+    data object SyncNow : SettingsAction
+    data object DeleteCloudAccount : SettingsAction
+    data object ExportJsonBackup : SettingsAction
+    data class ImportJsonBackup(val rawJson: String) : SettingsAction
+    data object OpenPaywall : SettingsAction
 }
 
 enum class WorkbenchTab(val label: String) {

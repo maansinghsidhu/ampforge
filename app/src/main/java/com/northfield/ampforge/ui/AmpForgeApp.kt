@@ -66,6 +66,7 @@ import com.northfield.ampforge.ui.screens.VoltageDropPane
 import com.northfield.ampforge.ui.state.ActiveModalSheet
 import com.northfield.ampforge.ui.state.AmpForgeUiState
 import com.northfield.ampforge.ui.state.AmpForgeViewModel
+import com.northfield.ampforge.ui.state.SettingsAction
 import com.northfield.ampforge.ui.state.WorkbenchTab
 import com.northfield.ampforge.ui.theme.AmpForgeTheme
 import kotlinx.coroutines.Dispatchers
@@ -367,16 +368,20 @@ private fun AmpForgeModals(
         ActiveModalSheet.SETTINGS -> SettingsSyncSheet(
             state = state,
             onDismiss = dismiss,
-            onThemeModeChange = { viewModel.updatePreference(themeMode = it) },
-            onDynamicColorChange = { viewModel.updatePreference(dynamicColor = it) },
-            onNecEditionChange = { viewModel.updatePreference(necEdition = it) },
-            onSignInGoogle = { viewModel.handleCloudSync(signInContext = context) },
-            onSignOutCloud = { viewModel.handleCloudSync(signOut = true) },
-            onSyncNow = { viewModel.handleCloudSync(syncNow = true) },
-            onDeleteCloudAccount = { viewModel.handleCloudSync(deleteAccount = true) },
-            onExportJsonBackup = { viewModel.handleBackupJson(export = true) },
-            onImportJsonBackup = { viewModel.handleBackupJson(importRaw = it) },
-            onOpenPaywall = { viewModel.setModal(ActiveModalSheet.PAYWALL) },
+            onAction = { action ->
+                when (action) {
+                    is SettingsAction.SetThemeMode -> viewModel.updatePreference(themeMode = action.mode)
+                    is SettingsAction.SetDynamicColor -> viewModel.updatePreference(dynamicColor = action.enabled)
+                    is SettingsAction.SetNecEdition -> viewModel.updatePreference(necEdition = action.edition)
+                    SettingsAction.SignInGoogle -> viewModel.handleCloudSync(signInContext = context)
+                    SettingsAction.SignOutCloud -> viewModel.handleCloudSync(signOut = true)
+                    SettingsAction.SyncNow -> viewModel.handleCloudSync(syncNow = true)
+                    SettingsAction.DeleteCloudAccount -> viewModel.handleCloudSync(deleteAccount = true)
+                    SettingsAction.ExportJsonBackup -> viewModel.handleBackupJson(export = true)
+                    is SettingsAction.ImportJsonBackup -> viewModel.handleBackupJson(importRaw = action.rawJson)
+                    SettingsAction.OpenPaywall -> viewModel.setModal(ActiveModalSheet.PAYWALL)
+                }
+            },
         )
         ActiveModalSheet.NONE -> Unit
     }

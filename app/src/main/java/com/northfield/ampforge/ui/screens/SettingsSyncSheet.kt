@@ -44,6 +44,7 @@ import com.northfield.ampforge.R
 import com.northfield.ampforge.data.local.ThemeMode
 import com.northfield.ampforge.domain.model.NecEdition
 import com.northfield.ampforge.ui.state.AmpForgeUiState
+import com.northfield.ampforge.ui.state.SettingsAction
 
 private const val PRIVACY_POLICY_URL =
     "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#ampforge"
@@ -53,16 +54,7 @@ private const val PRIVACY_POLICY_URL =
 fun SettingsSyncSheet(
     state: AmpForgeUiState,
     onDismiss: () -> Unit,
-    onThemeModeChange: (ThemeMode) -> Unit,
-    onDynamicColorChange: (Boolean) -> Unit,
-    onNecEditionChange: (NecEdition) -> Unit,
-    onSignInGoogle: () -> Unit,
-    onSignOutCloud: () -> Unit,
-    onSyncNow: () -> Unit,
-    onDeleteCloudAccount: () -> Unit,
-    onExportJsonBackup: () -> Unit,
-    onImportJsonBackup: (String) -> Unit,
-    onOpenPaywall: () -> Unit,
+    onAction: (SettingsAction) -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -79,23 +71,23 @@ fun SettingsSyncSheet(
                 themeMode = state.preferences.themeMode,
                 useDynamicColor = state.preferences.useDynamicColor,
                 necEdition = state.preferences.necEdition,
-                onThemeModeChange = onThemeModeChange,
-                onDynamicColorChange = onDynamicColorChange,
-                onNecEditionChange = onNecEditionChange,
+                onThemeModeChange = { onAction(SettingsAction.SetThemeMode(it)) },
+                onDynamicColorChange = { onAction(SettingsAction.SetDynamicColor(it)) },
+                onNecEditionChange = { onAction(SettingsAction.SetNecEdition(it)) },
             )
             HorizontalDivider()
             CloudSyncCard(
                 state = state,
-                onSignInGoogle = onSignInGoogle,
-                onSignOutCloud = onSignOutCloud,
-                onSyncNow = onSyncNow,
-                onDeleteCloudAccount = onDeleteCloudAccount,
+                onSignInGoogle = { onAction(SettingsAction.SignInGoogle) },
+                onSignOutCloud = { onAction(SettingsAction.SignOutCloud) },
+                onSyncNow = { onAction(SettingsAction.SyncNow) },
+                onDeleteCloudAccount = { onAction(SettingsAction.DeleteCloudAccount) },
             )
             HorizontalDivider()
             BackupJsonSection(
-                onExportJsonBackup = onExportJsonBackup,
-                onImportJsonBackup = onImportJsonBackup,
-                onOpenPaywall = onOpenPaywall,
+                onExportJsonBackup = { onAction(SettingsAction.ExportJsonBackup) },
+                onImportJsonBackup = { onAction(SettingsAction.ImportJsonBackup(it)) },
+                onOpenPaywall = { onAction(SettingsAction.OpenPaywall) },
             )
             OutlinedButton(
                 onClick = {
