@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +42,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,9 +51,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.northfield.ampforge.data.ai.PanelExtractionResult
@@ -60,7 +65,7 @@ import com.northfield.ampforge.domain.model.InsulationType
 import com.northfield.ampforge.domain.model.WireGauge
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun AddConductorSheet(
     onDismiss: () -> Unit,
@@ -70,13 +75,16 @@ fun AddConductorSheet(
     var selectedInsulation by rememberSaveable { mutableStateOf(InsulationType.THHN) }
     var selectedMaterial by rememberSaveable { mutableStateOf(ConductorMaterial.COPPER) }
     var count by rememberSaveable { mutableIntStateOf(3) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .navigationBarsPadding()
+                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Add Conductor Group", style = MaterialTheme.typography.headlineSmall)
@@ -154,7 +162,7 @@ fun AddConductorSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun CustomPresetSheet(
     defaultDiameterFor: (WireGauge, InsulationType) -> Double,
@@ -168,13 +176,16 @@ fun CustomPresetSheet(
     var diameterText by rememberSaveable {
         mutableStateOf(String.format(Locale.US, "%.3f", defaultDiameterFor(gauge, insulation)))
     }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .navigationBarsPadding()
+                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Custom Vendor Wire Preset", style = MaterialTheme.typography.headlineSmall)
@@ -230,7 +241,7 @@ fun CustomPresetSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun AiPanelScanSheet(
     isLoading: Boolean,
@@ -244,6 +255,7 @@ fun AiPanelScanSheet(
         mutableStateOf("Subpanel B Feeder: 1-1/2\" EMT, 4x 3 AWG XHHW-2 Al, 1x 8 AWG Cu, 185 ft @ 100A 208V")
     }
     var selectedBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val pickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -253,12 +265,14 @@ fun AiPanelScanSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .navigationBarsPadding()
+                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("AI Panel & Spec Extractor", style = MaterialTheme.typography.headlineSmall)
