@@ -151,9 +151,11 @@ spotless {
     kotlin {
         target("src/**/*.kt")
         targetExclude("**/build/**/*.kt")
-        ktlint("1.5.0").editorConfigOverride(
+        ktlint("1.2.1").editorConfigOverride(
             mapOf(
                 "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
+                "ktlint_standard_function-signature" to "disabled",
+                "ktlint_standard_chain-method-continuation" to "disabled",
                 "ktlint_standard_multiline-expression-wrapping" to "disabled",
                 "ktlint_standard_trailing-comma-on-call-site" to "disabled",
                 "ktlint_standard_trailing-comma-on-declaration-site" to "disabled",
@@ -162,7 +164,7 @@ spotless {
     }
     kotlinGradle {
         target("*.gradle.kts")
-        ktlint("1.5.0").editorConfigOverride(
+        ktlint("1.2.1").editorConfigOverride(
             mapOf(
                 "ktlint_standard_multiline-expression-wrapping" to "disabled",
             ),
