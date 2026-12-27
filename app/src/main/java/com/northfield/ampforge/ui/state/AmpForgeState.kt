@@ -1,5 +1,6 @@
 package com.northfield.ampforge.ui.state
 
+import androidx.lifecycle.SavedStateHandle
 import com.northfield.ampforge.data.ai.PanelExtractionResult
 import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.data.billing.BillingStatus
@@ -231,4 +232,39 @@ internal object WorkbenchReducers {
                 necEdition = current.preferences.necEdition,
             ),
         )
+
+    fun restoreState(handle: SavedStateHandle?): AmpForgeUiState {
+        if (handle == null) return AmpForgeUiState()
+        val base = AmpForgeUiState()
+        val tab = handle.get<String>("active_tab")
+            ?.let { runCatching { WorkbenchTab.valueOf(it) }.getOrNull() }
+            ?: base.activeTab
+        val raceway = handle.get<String>("raceway")
+            ?.let { runCatching { RacewayType.valueOf(it) }.getOrNull() }
+            ?: base.racewayType
+        val size = handle.get<String>("trade_size")
+            ?.let { runCatching { TradeSize.valueOf(it) }.getOrNull() }
+            ?: base.tradeSize
+        val restored = base.copy(
+            activeTab = tab,
+            jobName = handle.get<String>("job_name") ?: base.jobName,
+            locationTag = handle.get<String>("location_tag") ?: base.locationTag,
+            racewayType = raceway,
+            tradeSize = size,
+            ambientTempC = handle.get<Int>("ambient_c") ?: base.ambientTempC,
+            isNipple = handle.get<Boolean>("is_nipple") ?: base.isNipple,
+        )
+        return recalcConduit(restored)
+    }
+
+    fun persistState(handle: SavedStateHandle?, state: AmpForgeUiState) {
+        if (handle == null) return
+        handle["active_tab"] = state.activeTab.name
+        handle["job_name"] = state.jobName
+        handle["location_tag"] = state.locationTag
+        handle["raceway"] = state.racewayType.name
+        handle["trade_size"] = state.tradeSize.name
+        handle["ambient_c"] = state.ambientTempC
+        handle["is_nipple"] = state.isNipple
+    }
 }
