@@ -67,7 +67,9 @@ fun ClipboardArchivePane(
             style = MaterialTheme.typography.titleSmall,
         )
         if (state.savedJobs.isEmpty()) {
-            EmptyClipboardCard("No saved conduit jobs yet. Save a job above to keep it ready offline or pin it to your Home Widget.")
+            EmptyClipboardCard(
+                "No saved conduit jobs yet. Save a job above to keep it ready offline or pin it to your Home Widget.",
+            )
         } else {
             state.savedJobs.forEach { job ->
                 SavedJobCard(

@@ -9,10 +9,10 @@ import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.data.billing.BillingStatus
 import com.northfield.ampforge.data.billing.EntitlementRepository
 import com.northfield.ampforge.data.billing.ProSkuOption
+import com.northfield.ampforge.data.local.AmpForgeDatabase
 import com.northfield.ampforge.data.local.AppPreferencesDataStore
 import com.northfield.ampforge.data.remote.CloudSyncRepository
 import com.northfield.ampforge.data.repository.AmpForgeRepository
-import com.northfield.ampforge.data.local.AmpForgeDatabase
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.ui.state.AmpForgeViewModel

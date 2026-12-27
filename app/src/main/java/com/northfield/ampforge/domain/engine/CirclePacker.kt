@@ -45,7 +45,7 @@ object CirclePacker {
                 ny = (node.y / conduitInnerRadiusIn).toFloat(),
                 nRadius = (node.r / conduitInnerRadiusIn).toFloat(),
                 colorHex = node.colorHex,
-                gaugeLabel = node.gaugeLabel,
+                gaugeLabel = node.label,
             )
         }
     }

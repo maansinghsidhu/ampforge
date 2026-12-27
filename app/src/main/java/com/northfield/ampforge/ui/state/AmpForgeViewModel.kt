@@ -36,14 +36,14 @@ import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.domain.model.VoltageDropInput
 import com.northfield.ampforge.domain.model.VoltageDropResult
 import com.northfield.ampforge.domain.model.WireGauge
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
-import java.util.UUID
 
 enum class WorkbenchTab(val label: String) {
     CONDUIT_FILL("Conduit Fill"),

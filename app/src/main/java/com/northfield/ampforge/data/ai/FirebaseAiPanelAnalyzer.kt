@@ -15,11 +15,11 @@ import com.northfield.ampforge.domain.model.InsulationType
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.domain.model.WireGauge
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.util.UUID
 
 @Serializable
 data class ExtractedConductorDto(
@@ -69,7 +69,8 @@ class FirebaseAiPanelAnalyzer(private val context: Context) {
             "jobTitle" to Schema.string("Short jobsite panel or feeder title"),
             "racewayCode" to Schema.string("One of: EMT, PVC_40, PVC_80, RMC, IMC, FMC, LFMC"),
             "tradeSizeCode" to Schema.string(
-                "One of: SIZE_1_2, SIZE_3_4, SIZE_1, SIZE_1_1_4, SIZE_1_1_2, SIZE_2, SIZE_2_1_2, SIZE_3, SIZE_3_1_2, SIZE_4",
+                "One of: SIZE_1_2, SIZE_3_4, SIZE_1, SIZE_1_1_4, SIZE_1_1_2, " +
+                    "SIZE_2, SIZE_2_1_2, SIZE_3, SIZE_3_1_2, SIZE_4",
             ),
             "feederLengthFt" to Schema.double("One-way feeder run length in feet"),
             "loadAmps" to Schema.double("Connected or design load in amperes"),

@@ -9,13 +9,13 @@ import android.graphics.pdf.PdfDocument
 import com.northfield.ampforge.domain.model.ConductorBundleItem
 import com.northfield.ampforge.domain.model.ConduitFillResult
 import com.northfield.ampforge.domain.model.VoltageDropResult
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Generates an inspector-ready 1-page PDF submittal with a vector conduit cross-section

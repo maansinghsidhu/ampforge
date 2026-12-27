@@ -71,7 +71,11 @@ fun ProPaywallSheet(
                 Column {
                     Text("AmpForge Pro", style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        text = if (state.tier == AppTier.PRO) "Active Pro Access" else "Built for Master Electricians & Estimators",
+                        text = if (state.tier == AppTier.PRO) {
+                            "Active Pro Access"
+                        } else {
+                            "Built for Master Electricians & Estimators"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

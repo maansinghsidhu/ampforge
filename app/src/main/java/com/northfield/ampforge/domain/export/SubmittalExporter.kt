@@ -6,10 +6,10 @@ import com.northfield.ampforge.domain.model.CustomWirePreset
 import com.northfield.ampforge.domain.model.SavedConduitJob
 import com.northfield.ampforge.domain.model.SavedFeederRun
 import com.northfield.ampforge.domain.model.VoltageDropResult
+import java.util.Locale
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.Locale
 
 @Serializable
 data class AmpForgeBackupPayload(
