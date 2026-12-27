@@ -138,6 +138,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Prevent concurrent Room schema export race between debug/release KSP tasks
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter("kspDebugKotlin")
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
