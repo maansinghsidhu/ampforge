@@ -43,17 +43,8 @@ import com.northfield.ampforge.domain.model.VoltageDropInput
 import com.northfield.ampforge.domain.model.VoltageDropResult
 import com.northfield.ampforge.domain.model.WireGauge
 import com.northfield.ampforge.ui.state.AmpForgeUiState
+import com.northfield.ampforge.ui.state.VoltageDropAction
 import java.util.Locale
-
-sealed interface VoltageDropAction {
-    data class SelectPhase(val phase: PhaseSystem) : VoltageDropAction
-    data class SelectVoltage(val volts: Double) : VoltageDropAction
-    data class ChangeLoadAmps(val amps: Double) : VoltageDropAction
-    data class ChangePowerFactor(val pf: Double) : VoltageDropAction
-    data class SelectConductor(val material: ConductorMaterial, val gauge: WireGauge) : VoltageDropAction
-    data class SelectParallelSets(val sets: Int) : VoltageDropAction
-    data object SaveRun : VoltageDropAction
-}
 
 @Composable
 fun VoltageDropPane(

@@ -410,49 +410,53 @@ object NecTables {
             ConductorMaterial.ALUMINUM -> aluminumAmpacity31016[gauge]
         } ?: AmpacityRow(0, 0, 0)
 
+    private val ambient90Brackets = listOf(
+        10 to 1.15,
+        15 to 1.12,
+        20 to 1.08,
+        25 to 1.04,
+        30 to 1.00,
+        35 to 0.96,
+        40 to 0.91,
+        45 to 0.87,
+        50 to 0.82,
+        55 to 0.76,
+        60 to 0.71,
+    )
+
+    private val ambient75Brackets = listOf(
+        10 to 1.20,
+        15 to 1.15,
+        20 to 1.11,
+        25 to 1.05,
+        30 to 1.00,
+        35 to 0.94,
+        40 to 0.88,
+        45 to 0.82,
+        50 to 0.75,
+        55 to 0.67,
+        60 to 0.58,
+    )
+
+    private val ambient60Brackets = listOf(
+        25 to 1.08,
+        30 to 1.00,
+        35 to 0.91,
+        40 to 0.82,
+        45 to 0.71,
+        50 to 0.58,
+    )
+
     /**
      * Table 310.15(B)(1)(1) Ambient Correction Factor for 75°C and 90°C columns.
      */
     fun ambientCorrectionFactor(ambientTempC: Int, tempRatingC: Int): Double {
-        return when (tempRatingC) {
-            90 -> when {
-                ambientTempC <= 10 -> 1.15
-                ambientTempC <= 15 -> 1.12
-                ambientTempC <= 20 -> 1.08
-                ambientTempC <= 25 -> 1.04
-                ambientTempC <= 30 -> 1.00
-                ambientTempC <= 35 -> 0.96
-                ambientTempC <= 40 -> 0.91
-                ambientTempC <= 45 -> 0.87
-                ambientTempC <= 50 -> 0.82
-                ambientTempC <= 55 -> 0.76
-                ambientTempC <= 60 -> 0.71
-                else -> 0.58
-            }
-            75 -> when {
-                ambientTempC <= 10 -> 1.20
-                ambientTempC <= 15 -> 1.15
-                ambientTempC <= 20 -> 1.11
-                ambientTempC <= 25 -> 1.05
-                ambientTempC <= 30 -> 1.00
-                ambientTempC <= 35 -> 0.94
-                ambientTempC <= 40 -> 0.88
-                ambientTempC <= 45 -> 0.82
-                ambientTempC <= 50 -> 0.75
-                ambientTempC <= 55 -> 0.67
-                ambientTempC <= 60 -> 0.58
-                else -> 0.41
-            }
-            else -> when {
-                ambientTempC <= 25 -> 1.08
-                ambientTempC <= 30 -> 1.00
-                ambientTempC <= 35 -> 0.91
-                ambientTempC <= 40 -> 0.82
-                ambientTempC <= 45 -> 0.71
-                ambientTempC <= 50 -> 0.58
-                else -> 0.41
-            }
+        val (brackets, fallback) = when (tempRatingC) {
+            90 -> ambient90Brackets to 0.58
+            75 -> ambient75Brackets to 0.41
+            else -> ambient60Brackets to 0.41
         }
+        return brackets.firstOrNull { ambientTempC <= it.first }?.second ?: fallback
     }
 
     /**

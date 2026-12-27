@@ -91,23 +91,24 @@ object CirclePacker {
         val count = nodes.size
         for (i in 0 until count) {
             for (j in i + 1 until count) {
-                val a = nodes[i]
-                val b = nodes[j]
-                val dx = b.x - a.x
-                val dy = b.y - a.y
-                val dist = hypot(dx, dy)
-                val minDist = a.r + b.r
-                if (dist < minDist) {
-                    val nx = if (dist > 1e-6) dx / dist else cos((i + 1) * 0.7)
-                    val ny = if (dist > 1e-6) dy / dist else sin((j + 1) * 0.7)
-                    val push = (minDist - dist) * 0.52
-                    a.x -= nx * push
-                    a.y -= ny * push
-                    b.x += nx * push
-                    b.y += ny * push
-                }
+                nudgePair(nodes[i], nodes[j], i, j)
             }
         }
+    }
+
+    private fun nudgePair(a: MutableNode, b: MutableNode, i: Int, j: Int) {
+        val dx = b.x - a.x
+        val dy = b.y - a.y
+        val dist = hypot(dx, dy)
+        val minDist = a.r + b.r
+        if (dist >= minDist) return
+        val nx = if (dist > 1e-6) dx / dist else cos((i + 1) * 0.7)
+        val ny = if (dist > 1e-6) dy / dist else sin((j + 1) * 0.7)
+        val push = (minDist - dist) * 0.52
+        a.x -= nx * push
+        a.y -= ny * push
+        b.x += nx * push
+        b.y += ny * push
     }
 
     private fun applyGravityAndWallClamp(conduitR: Double, nodes: MutableList<MutableNode>) {

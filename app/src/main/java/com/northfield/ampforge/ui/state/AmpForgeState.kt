@@ -12,6 +12,7 @@ import com.northfield.ampforge.domain.model.ConductorMaterial
 import com.northfield.ampforge.domain.model.ConduitFillResult
 import com.northfield.ampforge.domain.model.CustomWirePreset
 import com.northfield.ampforge.domain.model.InsulationType
+import com.northfield.ampforge.domain.model.PhaseSystem
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.SavedConduitJob
 import com.northfield.ampforge.domain.model.SavedFeederRun
@@ -19,10 +20,32 @@ import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.domain.model.VoltageDropInput
 import com.northfield.ampforge.domain.model.VoltageDropResult
 import com.northfield.ampforge.domain.model.WireGauge
-import com.northfield.ampforge.ui.screens.ConduitAction
-import com.northfield.ampforge.ui.screens.VoltageDropAction
 import java.io.File
 import java.util.UUID
+
+sealed interface ConduitAction {
+    data class UpdateJobMeta(val name: String, val location: String) : ConduitAction
+    data class SelectRaceway(val type: RacewayType) : ConduitAction
+    data class SelectTradeSize(val size: TradeSize) : ConduitAction
+    data class AdjustConductor(val itemId: String, val delta: Int) : ConduitAction
+    data object OpenAddConductor : ConduitAction
+    data class ChangeAmbientTemp(val tempC: Int) : ConduitAction
+    data class ToggleNipple(val isNipple: Boolean) : ConduitAction
+    data object SaveJob : ConduitAction
+    data object ShareTakeoff : ConduitAction
+    data object ExportCsv : ConduitAction
+    data object ExportPdf : ConduitAction
+}
+
+sealed interface VoltageDropAction {
+    data class SelectPhase(val phase: PhaseSystem) : VoltageDropAction
+    data class SelectVoltage(val volts: Double) : VoltageDropAction
+    data class ChangeLoadAmps(val amps: Double) : VoltageDropAction
+    data class ChangePowerFactor(val pf: Double) : VoltageDropAction
+    data class SelectConductor(val material: ConductorMaterial, val gauge: WireGauge) : VoltageDropAction
+    data class SelectParallelSets(val sets: Int) : VoltageDropAction
+    data object SaveRun : VoltageDropAction
+}
 
 enum class WorkbenchTab(val label: String) {
     CONDUIT_FILL("Conduit Fill"),

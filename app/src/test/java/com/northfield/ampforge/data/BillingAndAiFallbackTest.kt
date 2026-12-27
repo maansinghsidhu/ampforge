@@ -35,8 +35,8 @@ import org.robolectric.RobolectricTestRunner
 
 class FakeEntitlementRepository : EntitlementRepository {
     private val _tier = MutableStateFlow(AppTier.FREE)
-    private val _preview = MutableStateFlow(false)
-    private val _status = MutableStateFlow<BillingStatus>(BillingStatus.Idle)
+    private val _proPreviewEnabled = MutableStateFlow(false)
+    private val _billingStatus = MutableStateFlow<BillingStatus>(BillingStatus.Idle)
     private val _catalog = MutableStateFlow(
         listOf(
             ProSkuOption(AmpForgeProducts.PRO_MONTHLY, "Monthly", "$4.99", "$4.99", "/mo", true, false),
@@ -44,13 +44,13 @@ class FakeEntitlementRepository : EntitlementRepository {
             ProSkuOption(AmpForgeProducts.PRO_LIFETIME, "Lifetime", "$69.99", "$69.99", "once", false, false),
         ),
     )
-    private val _connected = MutableStateFlow(false)
+    private val _isPlayBillingConnected = MutableStateFlow(false)
 
     override val tier: StateFlow<AppTier> = _tier
-    override val proPreviewEnabled: StateFlow<Boolean> = _preview
-    override val billingStatus: StateFlow<BillingStatus> = _status
+    override val proPreviewEnabled: StateFlow<Boolean> = _proPreviewEnabled
+    override val billingStatus: StateFlow<BillingStatus> = _billingStatus
     override val catalog: StateFlow<List<ProSkuOption>> = _catalog
-    override val isPlayBillingConnected: StateFlow<Boolean> = _connected
+    override val isPlayBillingConnected: StateFlow<Boolean> = _isPlayBillingConnected
 
     var resumeRefreshCount = 0
 
@@ -59,11 +59,11 @@ class FakeEntitlementRepository : EntitlementRepository {
         resumeRefreshCount++
     }
     override fun restorePurchases() {
-        _status.value = BillingStatus.Restored(_tier.value == AppTier.PRO)
+        _billingStatus.value = BillingStatus.Restored(_tier.value == AppTier.PRO)
     }
     override fun launchPurchase(activity: Activity, productId: String) = Unit
     override suspend fun setProPreviewEnabled(enabled: Boolean) {
-        _preview.value = enabled
+        _proPreviewEnabled.value = enabled
         _tier.value = if (enabled) AppTier.PRO else AppTier.FREE
     }
 }

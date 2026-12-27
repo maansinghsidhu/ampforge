@@ -45,22 +45,9 @@ import com.northfield.ampforge.domain.model.ConductorBundleItem
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.ui.state.AmpForgeUiState
+import com.northfield.ampforge.ui.state.ConduitAction
 import java.util.Locale
 import kotlin.math.roundToInt
-
-sealed interface ConduitAction {
-    data class UpdateJobMeta(val name: String, val location: String) : ConduitAction
-    data class SelectRaceway(val type: RacewayType) : ConduitAction
-    data class SelectTradeSize(val size: TradeSize) : ConduitAction
-    data class AdjustConductor(val itemId: String, val delta: Int) : ConduitAction
-    data object OpenAddConductor : ConduitAction
-    data class ChangeAmbientTemp(val tempC: Int) : ConduitAction
-    data class ToggleNipple(val isNipple: Boolean) : ConduitAction
-    data object SaveJob : ConduitAction
-    data object ShareTakeoff : ConduitAction
-    data object ExportCsv : ConduitAction
-    data object ExportPdf : ConduitAction
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
