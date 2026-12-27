@@ -55,10 +55,12 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.northfield.ampforge.R
 import com.northfield.ampforge.data.ai.PanelExtractionResult
 import com.northfield.ampforge.domain.model.ConductorMaterial
 import com.northfield.ampforge.domain.model.InsulationType
@@ -87,9 +89,9 @@ fun AddConductorSheet(
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Add Conductor Group", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.modal_add_conductor_title), style = MaterialTheme.typography.headlineSmall)
 
-            Text("Wire Gauge", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.label_wire_gauge), style = MaterialTheme.typography.titleSmall)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(WireGauge.entries) { gauge ->
                     FilterChip(
@@ -101,7 +103,7 @@ fun AddConductorSheet(
                 }
             }
 
-            Text("Insulation (NEC Ch. 9 T5)", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.label_insulation_nec), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 InsulationType.entries.forEach { ins ->
                     FilterChip(
@@ -128,7 +130,7 @@ fun AddConductorSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Conductor Count", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.label_conductor_count), style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = { count = (count - 1).coerceAtLeast(1) },
@@ -188,11 +190,11 @@ fun CustomPresetSheet(
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Custom Vendor Wire Preset", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.modal_custom_preset_title), style = MaterialTheme.typography.headlineSmall)
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it },
-                label = { Text("Vendor / Spec Label") },
+                label = { Text(stringResource(R.string.label_vendor_spec)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -223,7 +225,7 @@ fun CustomPresetSheet(
             OutlinedTextField(
                 value = diameterText,
                 onValueChange = { diameterText = it.filter { ch -> ch.isDigit() || ch == '.' } },
-                label = { Text("Outside Diameter (in)") },
+                label = { Text(stringResource(R.string.label_outside_diameter)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -235,7 +237,7 @@ fun CustomPresetSheet(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Save Preset")
+                Text(stringResource(R.string.action_save_preset))
             }
         }
     }
@@ -275,10 +277,9 @@ fun AiPanelScanSheet(
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("AI Panel & Spec Extractor", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.modal_ai_extractor_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "Import an estimator photo or paste field schedule notes. Powered by Firebase AI Logic " +
-                    "(gemini-2.5-flash) with instant offline NEC parser fallback.",
+                text = stringResource(R.string.modal_ai_extractor_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -293,13 +294,17 @@ fun AiPanelScanSheet(
             ) {
                 Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(if (selectedBitmap != null) "Photo Attached (Tap to Replace)" else "Attach Estimator Sheet Photo")
+                Text(
+                    stringResource(
+                        if (selectedBitmap != null) R.string.action_photo_replace else R.string.action_attach_photo,
+                    ),
+                )
             }
 
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Panel Schedule / Estimator Notes") },
+                label = { Text(stringResource(R.string.label_ai_notes)) },
                 minLines = 3,
                 maxLines = 5,
                 modifier = Modifier
@@ -320,7 +325,7 @@ fun AiPanelScanSheet(
                     Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(if (isLoading) "Analyzing NEC Schedule..." else "Extract & Audit NEC 2026")
+                Text(stringResource(if (isLoading) R.string.action_analyzing_nec else R.string.action_extract_nec))
             }
 
             aiResult?.let { res ->
@@ -361,7 +366,7 @@ private fun AiExtractionPreviewCard(
                     .fillMaxWidth()
                     .testTag("btn_apply_ai_result"),
             ) {
-                Text("Apply to Workbench")
+                Text(stringResource(R.string.action_apply_workbench))
             }
         }
     }

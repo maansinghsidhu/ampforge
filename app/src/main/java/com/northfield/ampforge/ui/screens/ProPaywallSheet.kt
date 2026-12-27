@@ -86,11 +86,13 @@ fun ProPaywallSheet(
                 Column {
                     Text(stringResource(R.string.pro_title), style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        text = if (state.tier == AppTier.PRO) {
-                            "Active Pro Access"
-                        } else {
-                            "Built for Master Electricians & Estimators"
-                        },
+                        text = stringResource(
+                            if (state.tier == AppTier.PRO) {
+                                R.string.pro_subtitle_active
+                            } else {
+                                R.string.pro_subtitle_pitch
+                            },
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -139,8 +141,7 @@ private fun SubscriptionDisclosureSection() {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Subscriptions auto-renew via Google Play unless canceled at least 24 hours " +
-                "before the end of the current billing period. Manage or cancel anytime in Google Play.",
+            text = stringResource(R.string.pro_subscription_disclosure),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -152,7 +153,7 @@ private fun SubscriptionDisclosureSection() {
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
             },
         ) {
-            Text("Terms & Privacy Policy")
+            Text(stringResource(R.string.action_terms_privacy))
         }
     }
 }
@@ -190,9 +191,9 @@ private fun ProPreviewRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("QA / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.pro_preview_title), style = MaterialTheme.typography.titleSmall)
             Text(
-                text = "Evaluate Pro PDF submittals, AI scan & multi-job archive offline.",
+                text = stringResource(R.string.pro_preview_desc),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -208,10 +209,10 @@ private fun ProPreviewRow(
 @Composable
 private fun ProBenefitList() {
     val benefits = listOf(
-        "AI Panel & Estimator Photo Extraction (Gemini 2.5 Flash)",
-        "Branded Inspector PDF Submittals with Cross-Section Diagram",
-        "Unlimited Multi-Job Archive & Custom Vendor Wire Presets",
-        "Encrypted Multi-Device Cloud Backup & Crew Sync",
+        stringResource(R.string.pro_benefit_ai),
+        stringResource(R.string.pro_benefit_pdf),
+        stringResource(R.string.pro_benefit_archive),
+        stringResource(R.string.pro_benefit_sync),
     )
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         benefits.forEach { item ->

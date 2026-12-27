@@ -40,7 +40,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.ampforge.R
 import com.northfield.ampforge.domain.model.ConductorBundleItem
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.TradeSize
@@ -63,7 +65,7 @@ fun ConduitFillPane(
         OutlinedTextField(
             value = state.jobName,
             onValueChange = { onAction(ConduitAction.UpdateJobMeta(it, state.locationTag)) },
-            label = { Text("Job / Circuit Name") },
+            label = { Text(stringResource(R.string.label_job_circuit_name)) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
@@ -105,7 +107,7 @@ fun ConduitFillPane(
             ) {
                 Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Save Job")
+                Text(stringResource(R.string.action_save_job))
             }
             OutlinedButton(
                 onClick = { onAction(ConduitAction.ShareTakeoff) },
@@ -113,7 +115,7 @@ fun ConduitFillPane(
             ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Take-Off")
+                Text(stringResource(R.string.action_takeoff))
             }
             OutlinedButton(
                 onClick = { onAction(ConduitAction.ExportCsv) },
@@ -121,7 +123,7 @@ fun ConduitFillPane(
             ) {
                 Icon(Icons.Default.TableView, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("CSV")
+                Text(stringResource(R.string.action_csv))
             }
             OutlinedButton(
                 onClick = { onAction(ConduitAction.ExportPdf) },
@@ -129,7 +131,7 @@ fun ConduitFillPane(
             ) {
                 Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("PDF Pro")
+                Text(stringResource(R.string.action_pdf_pro))
             }
         }
     }
@@ -155,7 +157,7 @@ private fun RacewaySelectorSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Raceway & Trade Size (Ch. 9 T4)",
+                    text = stringResource(R.string.section_raceway_size),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -213,20 +215,20 @@ private fun ConductorBundleCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Conductor Bundle", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.section_conductor_bundle), style = MaterialTheme.typography.titleSmall)
                 Button(
                     onClick = onOpenAddConductor,
                     modifier = Modifier.testTag("btn_add_conductor"),
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Add Wire")
+                    Text(stringResource(R.string.action_add_wire))
                 }
             }
 
             if (bundle.isEmpty()) {
                 Text(
-                    text = "No conductors in conduit yet. Tap Add Wire to populate.",
+                    text = stringResource(R.string.empty_bundle_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -267,7 +269,7 @@ private fun BundleRow(
                     .size(48.dp)
                     .testTag("btn_wire_dec_${item.gauge.name}"),
             ) {
-                Icon(Icons.Default.Remove, contentDescription = "Decrease count")
+                Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.cd_decrease_count))
             }
             Text(
                 text = String.format(Locale.US, "%d", item.count),
@@ -280,13 +282,13 @@ private fun BundleRow(
                     .size(48.dp)
                     .testTag("btn_wire_inc_${item.gauge.name}"),
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Increase count")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_increase_count))
             }
             IconButton(
                 onClick = { onAdjustCount(item.id, -item.count) },
                 modifier = Modifier.size(48.dp),
             ) {
-                Icon(Icons.Default.Delete, contentDescription = "Remove wire group")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_remove_wire_group))
             }
         }
     }
@@ -335,7 +337,7 @@ private fun DeratingCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Conduit Nipple <= 24 in. (60% rule)",
+                    text = stringResource(R.string.label_nipple_rule),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )

@@ -25,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.ampforge.R
 import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.domain.model.CustomWirePreset
 import com.northfield.ampforge.domain.model.SavedConduitJob
@@ -59,7 +61,7 @@ fun ClipboardArchivePane(
         ) {
             Icon(Icons.Default.PushPin, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Save & Pin Active Job to Home Widget")
+            Text(stringResource(R.string.action_save_pin_widget))
         }
 
         Text(
@@ -67,9 +69,7 @@ fun ClipboardArchivePane(
             style = MaterialTheme.typography.titleSmall,
         )
         if (state.savedJobs.isEmpty()) {
-            EmptyClipboardCard(
-                "No saved conduit jobs yet. Save a job above to keep it ready offline or pin it to your Home Widget.",
-            )
+            EmptyClipboardCard(stringResource(R.string.empty_jobs_hint))
         } else {
             state.savedJobs.forEach { job ->
                 SavedJobCard(
@@ -86,7 +86,7 @@ fun ClipboardArchivePane(
             style = MaterialTheme.typography.titleSmall,
         )
         if (state.savedRuns.isEmpty()) {
-            EmptyClipboardCard("No saved voltage-drop feeder runs yet.")
+            EmptyClipboardCard(stringResource(R.string.empty_runs_hint))
         } else {
             state.savedRuns.forEach { run ->
                 SavedRunCard(
@@ -114,11 +114,11 @@ fun ClipboardArchivePane(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("New Preset")
+                Text(stringResource(R.string.action_new_preset))
             }
         }
         if (state.customPresets.isEmpty()) {
-            EmptyClipboardCard("Store utility/vendor cable outside diameters for instant bundle drops.")
+            EmptyClipboardCard(stringResource(R.string.empty_presets_hint))
         } else {
             state.customPresets.forEach { preset ->
                 PresetCard(
@@ -182,11 +182,11 @@ private fun SavedJobCard(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = onLoad) { Text("Load") }
+                OutlinedButton(onClick = onLoad) { Text(stringResource(R.string.action_load)) }
                 IconButton(onClick = onPin, modifier = Modifier.size(48.dp)) {
                     Icon(
                         Icons.Default.PushPin,
-                        contentDescription = "Pin to widget",
+                        contentDescription = stringResource(R.string.cd_pin_widget),
                         tint = if (job.isPinnedWidget) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -195,7 +195,7 @@ private fun SavedJobCard(
                     )
                 }
                 IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete job")
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete_job))
                 }
             }
         }
@@ -237,7 +237,7 @@ private fun SavedRunCard(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = onLoad) { Text("Load") }
+                OutlinedButton(onClick = onLoad) { Text(stringResource(R.string.action_load)) }
                 IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Delete, contentDescription = "Delete run")
                 }

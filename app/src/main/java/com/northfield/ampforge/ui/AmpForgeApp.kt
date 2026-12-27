@@ -159,7 +159,7 @@ private fun AmpForgeTopBar(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("AMPFORGE", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.brand_wordmark), style = MaterialTheme.typography.headlineSmall)
                 Text(
                     text = stringResource(R.string.tagline_field),
                     style = MaterialTheme.typography.labelSmall,
@@ -173,11 +173,15 @@ private fun AmpForgeTopBar(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AssistChip(
                     onClick = onOpenPaywall,
-                    label = { Text(if (tier == AppTier.PRO) "PRO" else "FREE") },
+                    label = {
+                        Text(
+                            stringResource(if (tier == AppTier.PRO) R.string.tier_pro else R.string.tier_free),
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             Icons.Default.WorkspacePremium,
-                            contentDescription = "Pro status",
+                            contentDescription = stringResource(R.string.cd_pro_status),
                             modifier = Modifier.size(16.dp),
                         )
                     },
@@ -190,7 +194,7 @@ private fun AmpForgeTopBar(
                         .size(48.dp)
                         .testTag("btn_open_ai_scan"),
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = "AI Panel Scan")
+                    Icon(Icons.Default.AutoAwesome, contentDescription = stringResource(R.string.cd_ai_panel_scan))
                 }
                 IconButton(
                     onClick = onOpenSettings,
@@ -198,7 +202,7 @@ private fun AmpForgeTopBar(
                         .size(48.dp)
                         .testTag("btn_open_settings"),
                 ) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings and Sync")
+                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings_sync))
                 }
             }
         }
@@ -217,6 +221,13 @@ private fun WorkbenchTabBar(
             .testTag("workbench_tabs"),
     ) {
         WorkbenchTab.entries.forEachIndexed { index, tab ->
+            val tabLabel = stringResource(
+                when (tab) {
+                    WorkbenchTab.CONDUIT_FILL -> R.string.tab_conduit_fill
+                    WorkbenchTab.VOLTAGE_DROP -> R.string.tab_voltage_drop
+                    WorkbenchTab.CLIPBOARD -> R.string.tab_clipboard
+                },
+            )
             SegmentedButton(
                 selected = tab == activeTab,
                 onClick = { onSelectTab(tab) },
@@ -224,7 +235,7 @@ private fun WorkbenchTabBar(
                 modifier = Modifier.testTag("tab_${tab.name.lowercase()}"),
             ) {
                 Text(
-                    text = tab.label,
+                    text = tabLabel,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

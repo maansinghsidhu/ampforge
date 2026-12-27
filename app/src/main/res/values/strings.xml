@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AmpForge</string>
+    <string name="brand_wordmark" translatable="false">AMPFORGE</string>
     <string name="tile_quick_conduit">Quick Conduit Fill</string>
     <string name="widget_label">AmpForge Pinned Raceway</string>
     <string name="widget_description">Displays your pinned NEC conduit size and live fill percentage.</string>
+    <string name="widget_fill_format">%1$s Fill · %2$s</string>
     <string name="shortcut_conduit_short">Conduit Fill</string>
     <string name="shortcut_conduit_long">Open NEC Conduit Fill Calculator</string>
     <string name="shortcut_vd_short">Voltage Drop</string>
@@ -13,7 +15,89 @@
     <string name="tagline_field">NEC 2023/2026 Field Clipboard</string>
     <string name="status_compliant">NEC COMPLIANT</string>
     <string name="status_overfilled">OVERFILLED</string>
+    <string name="tab_conduit_fill">Conduit Fill</string>
+    <string name="tab_voltage_drop">Voltage Drop</string>
+    <string name="tab_clipboard">Clipboard</string>
+    <string name="tier_pro" translatable="false">PRO</string>
+    <string name="tier_free" translatable="false">FREE</string>
+    <string name="cd_pro_status">Pro status</string>
+    <string name="cd_ai_panel_scan">AI Panel Scan</string>
+    <string name="cd_settings_sync">Settings and Sync</string>
+    <string name="cd_decrease_count">Decrease count</string>
+    <string name="cd_increase_count">Increase count</string>
+    <string name="cd_remove_wire_group">Remove wire group</string>
+    <string name="cd_pin_widget">Pin to widget</string>
+    <string name="cd_delete_job">Delete job</string>
+    <string name="label_job_circuit_name">Job / Circuit Name</string>
+    <string name="action_save_job">Save Job</string>
+    <string name="action_takeoff">Take-Off</string>
+    <string name="action_csv" translatable="false">CSV</string>
+    <string name="action_pdf_pro">PDF Pro</string>
+    <string name="section_raceway_size">Raceway &amp; Trade Size (Ch. 9 T4)</string>
+    <string name="section_conductor_bundle">Conductor Bundle</string>
+    <string name="action_add_wire">Add Wire</string>
+    <string name="empty_bundle_hint">No conductors in conduit yet. Tap Add Wire to populate.</string>
+    <string name="label_nipple_rule" formatted="false">Conduit Nipple &lt;= 24 in. (60% rule)</string>
+    <string name="action_save_feeder_run">Save Feeder Run to Clipboard</string>
+    <string name="section_phase_voltage">System Phase &amp; Voltage</string>
+    <string name="label_load_amps">Load (A)</string>
+    <string name="label_power_factor">Power Factor</string>
+    <string name="section_feeder_conductor">Feeder Conductor</string>
+    <string name="section_cu_al_matrix">Cu vs. Al Comparison Matrix (75°C)</string>
+    <string name="action_save_pin_widget">Save &amp; Pin Active Job to Home Widget</string>
+    <string name="empty_jobs_hint">No saved conduit jobs yet. Save a job above to keep it ready offline or pin it to your Home Widget.</string>
+    <string name="empty_runs_hint">No saved voltage-drop feeder runs yet.</string>
+    <string name="action_new_preset">New Preset</string>
+    <string name="empty_presets_hint">Store utility/vendor cable outside diameters for instant bundle drops.</string>
+    <string name="action_load">Load</string>
     <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_subtitle_active">Active Pro Access</string>
+    <string name="pro_subtitle_pitch">Built for Master Electricians &amp; Estimators</string>
     <string name="pro_restore">Restore Google Play Purchases</string>
+    <string name="pro_subscription_disclosure">Subscriptions auto-renew via Google Play unless canceled at least 24 hours before the end of the current billing period. Manage or cancel anytime in Google Play.</string>
+    <string name="action_terms_privacy">Terms &amp; Privacy Policy</string>
+    <string name="pro_preview_title">QA / Offline Pro Preview</string>
+    <string name="pro_preview_desc">Evaluate Pro PDF submittals, AI scan &amp; multi-job archive offline.</string>
+    <string name="pro_benefit_ai">AI Panel &amp; Estimator Photo Extraction (Gemini 2.5 Flash)</string>
+    <string name="pro_benefit_pdf">Branded Inspector PDF Submittals with Cross-Section Diagram</string>
+    <string name="pro_benefit_archive">Unlimited Multi-Job Archive &amp; Custom Vendor Wire Presets</string>
+    <string name="pro_benefit_sync">Encrypted Multi-Device Cloud Backup &amp; Crew Sync</string>
+    <string name="settings_title">Settings &amp; Crew Cloud Sync</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_dynamic_color">Material You Dynamic Color</string>
+    <string name="settings_nec_edition">NEC Reference Edition</string>
+    <string name="settings_local_backup">Local Backup (JSON)</string>
+    <string name="action_export_json">Export JSON</string>
+    <string name="action_manage_pro">Manage Pro</string>
+    <string name="label_paste_backup_json">Paste Backup JSON to Restore</string>
+    <string name="action_import_backup">Import Backup</string>
+    <string name="settings_cloud_sync_title">Optional Crew Cloud Sync (Firebase)</string>
+    <string name="settings_cloud_unconfigured">Offline-ready mode (Firebase config absent in preview build).</string>
+    <string name="settings_cloud_offline" formatted="false">Not signed in. All NEC tools &amp; Room storage work 100% offline.</string>
+    <string name="action_sign_in_google">Sign In with Google</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_sync_now">Sync Now</string>
+    <string name="action_syncing">Syncing...</string>
+    <string name="action_delete_cloud_account">Delete Cloud Account &amp; Synced Data</string>
+    <string name="dialog_delete_cloud_title">Delete Cloud Account?</string>
+    <string name="dialog_delete_cloud_body">This permanently deletes your AmpForge cloud records and Firebase account. Local Room jobs on this device are preserved.</string>
+    <string name="action_delete_account">Delete Account</string>
+    <string name="action_cancel">Cancel</string>
     <string name="privacy_policy_label">Privacy Policy &amp; Open NEC Disclaimers</string>
+    <string name="modal_add_conductor_title">Add Conductor Group</string>
+    <string name="label_wire_gauge">Wire Gauge</string>
+    <string name="label_insulation_nec">Insulation (NEC Ch. 9 T5)</string>
+    <string name="label_conductor_count">Conductor Count</string>
+    <string name="modal_custom_preset_title">Custom Vendor Wire Preset</string>
+    <string name="label_vendor_spec">Vendor / Spec Label</string>
+    <string name="label_outside_diameter">Outside Diameter (in)</string>
+    <string name="action_save_preset">Save Preset</string>
+    <string name="modal_ai_extractor_title">AI Panel &amp; Spec Extractor</string>
+    <string name="modal_ai_extractor_desc">Import an estimator photo or paste field schedule notes. Powered by Firebase AI Logic (gemini-2.5-flash) with instant offline NEC parser fallback.</string>
+    <string name="action_photo_replace">Photo Attached (Tap to Replace)</string>
+    <string name="action_attach_photo">Attach Estimator Sheet Photo</string>
+    <string name="label_ai_notes">Panel Schedule / Estimator Notes</string>
+    <string name="action_analyzing_nec">Analyzing NEC Schedule...</string>
+    <string name="action_extract_nec">Extract &amp; Audit NEC 2026</string>
+    <string name="action_apply_workbench">Apply to Workbench</string>
 </resources>
