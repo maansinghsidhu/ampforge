@@ -1,6 +1,7 @@
 package com.northfield.ampforge.ui.screens
 
 import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,9 +32,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.ampforge.R
 import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.data.billing.BillingStatus
 import com.northfield.ampforge.data.billing.ProSkuOption
@@ -48,7 +50,7 @@ fun ProPaywallSheet(
     onRestorePurchases: () -> Unit,
     onToggleProPreview: (Boolean) -> Unit,
 ) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -69,7 +71,7 @@ fun ProPaywallSheet(
                     modifier = Modifier.size(28.dp),
                 )
                 Column {
-                    Text("AmpForge Pro", style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.pro_title), style = MaterialTheme.typography.headlineSmall)
                     Text(
                         text = if (state.tier == AppTier.PRO) {
                             "Active Pro Access"
@@ -102,7 +104,7 @@ fun ProPaywallSheet(
                     .fillMaxWidth()
                     .testTag("btn_restore_purchases"),
             ) {
-                Text("Restore Google Play Purchases")
+                Text(stringResource(R.string.pro_restore))
             }
 
             HorizontalDivider()

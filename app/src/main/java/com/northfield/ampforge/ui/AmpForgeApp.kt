@@ -44,11 +44,13 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.northfield.ampforge.R
 import com.northfield.ampforge.data.billing.AppTier
 import com.northfield.ampforge.ui.components.ConduitPackingViewport
 import com.northfield.ampforge.ui.components.VoltageDropViewport
@@ -148,7 +150,7 @@ private fun AmpForgeTopBar(
             Column {
                 Text("AMPFORGE", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "NEC 2023/2026 Field Clipboard",
+                    text = stringResource(R.string.tagline_field),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

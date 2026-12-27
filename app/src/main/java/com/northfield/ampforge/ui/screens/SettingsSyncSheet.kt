@@ -34,7 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.ampforge.R
 import com.northfield.ampforge.data.local.ThemeMode
 import com.northfield.ampforge.domain.model.NecEdition
 import com.northfield.ampforge.ui.state.AmpForgeUiState
@@ -98,7 +100,7 @@ fun SettingsSyncSheet(
                     .fillMaxWidth()
                     .testTag("btn_privacy_policy"),
             ) {
-                Text("Privacy Policy & Open NEC Disclaimers")
+                Text(stringResource(R.string.privacy_policy_label))
             }
             Spacer(modifier = Modifier.height(10.dp))
         }
