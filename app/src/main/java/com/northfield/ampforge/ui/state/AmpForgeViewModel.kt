@@ -31,13 +31,13 @@ import com.northfield.ampforge.domain.model.SavedConduitJob
 import com.northfield.ampforge.domain.model.SavedFeederRun
 import com.northfield.ampforge.domain.model.VoltageDropInput
 import com.northfield.ampforge.domain.model.WireGauge
-import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 private data class LocalDataSnapshot(
     val jobs: List<SavedConduitJob>,

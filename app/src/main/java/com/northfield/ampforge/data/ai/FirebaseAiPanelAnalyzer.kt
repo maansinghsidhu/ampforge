@@ -15,11 +15,11 @@ import com.northfield.ampforge.domain.model.InsulationType
 import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.domain.model.WireGauge
-import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.util.UUID
 
 @Serializable
 data class ExtractedConductorDto(
