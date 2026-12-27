@@ -118,7 +118,11 @@ class AmpForgeViewModel(
     }
 
     fun selectTab(tab: WorkbenchTab) {
-        _uiState.update { it.copy(activeTab = tab).also { next -> WorkbenchReducers.persistState(savedStateHandle, next) } }
+        _uiState.update { current ->
+            current.copy(activeTab = tab).also { next ->
+                WorkbenchReducers.persistState(savedStateHandle, next)
+            }
+        }
     }
 
     fun setModal(modal: ActiveModalSheet) = _uiState.update { it.copy(activeModal = modal) }
