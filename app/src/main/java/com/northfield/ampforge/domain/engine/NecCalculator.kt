@@ -175,7 +175,7 @@ object NecCalculator {
                 append("Nipple <=24 in. (100% bundling). ")
             } else {
                 append("$currentCarrying CCC -> ${(bundling * 100).roundToInt()}% bundle")
-                append(" x ${(ambient90 * 100).roundToInt()}% ambient (${ambientTempC}°C). ")
+                append(" x ${(ambient90 * 100).roundToInt()}% ambient ($ambientTempC°C). ")
             }
             append("NEC 110.14(C) capped at 75°C terminal (${terminal75}A).")
         }
