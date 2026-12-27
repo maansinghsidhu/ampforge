@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">Quick Conduit Fill</string>
+    <string name="widget_label">AmpForge Pinned Raceway</string>
+    <string name="widget_description">Displays your pinned NEC conduit size and live fill percentage.</string>
+    <string name="shortcut_conduit_short">Conduit Fill</string>
+    <string name="shortcut_conduit_long">Open NEC Conduit Fill Calculator</string>
+    <string name="shortcut_vd_short">Voltage Drop</string>
+    <string name="shortcut_vd_long">Open Feeder Voltage Drop Calculator</string>
+    <string name="shortcut_ai_short">AI Panel Scan</string>
+    <string name="shortcut_ai_long">Extract Panel Schedule with AI</string>
+    <string name="tagline_field">NEC 2023/2026 Field Clipboard</string>
+    <string name="status_compliant">NEC COMPLIANT</string>
+    <string name="status_overfilled">OVERFILLED</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">Restore Google Play Purchases</string>
+    <string name="privacy_policy_label">Privacy Policy &amp; Open NEC Disclaimers</string>
+</resources>

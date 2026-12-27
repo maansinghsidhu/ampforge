@@ -1,0 +1,11 @@
+AmpForge, ticari elektrikçiler, keşifçiler ve denetçiler için tasarlanmış en kapsamlı çevrimdışı elektrik hesaplama uygulamasıdır. Ulusal Elektrik Kodu (NEC 2023 ve 2026) standartlarına tam uygun olarak geliştirilen AmpForge, karmaşık tabloları yüksek kontrastlı endüstriyel arayüz ve interaktif boru yerleşim tuvali ile ortadan kaldırır.
+
+TEMEL ÖZELLİKLER:
+- Kararlı NEC Bölüm 9 Tablo 1, 4, 5, 8 ve Ek C motoru ile tam karışık iletken doluluk oranları.
+- Anında Sıkışma Oranı (Jam-Ratio) Tehlike Uyarısı.
+- NEC Tablo 310.15'e göre ortam sıcaklığı ve demetleme akım taşıma kapasitesi düşümü.
+- Bakır ve Alüminyum iletkenler için Tablo 9 empedans değerlerini kullanan 1 ve 3 fazlı AC/DC gerilim düşümü hesaplayıcı.
+- Ölçekli THHN/XHHW iletken dairelerini boru duvarları içinde gösteren interaktif kesit tuvali.
+- Hızlı Ayarlar Kutucuğu ve Ana Ekran Glance Bileşeni.
+- Zorunlu giriş duvarı yok, banner veya geçiş reklamı yok (100% çevrimdışı).
+- Pro Seçeneği: Firebase AI pano çizelge taraması, PDF rapor çıktısı ve Cloud Firestore bulut senkronizasyonu.

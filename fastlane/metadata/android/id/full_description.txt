@@ -1,0 +1,11 @@
+AmpForge adalah aplikasi pendamping kelistrikan offline terbaik untuk teknisi listrik komersial, estimator, daninspektur. Dibangun secara ketat sesuai standar National Electrical Code (NEC 2023 & 2026), AmpForge menghilangkan tabel referensi yang rumit dengan antarmuka cetak biru industri kontras tinggi dan kanvas penampang konduit interaktif.
+
+FITUR UTAMA:
+- Mesin deterministik Bab 9 NEC Tabel 1, 4, 5, 8 & Lampiran C untuk persentase pengisian konduktor campuran.
+- Peringatan rasio kemacetan (Jam-Ratio) secara instan.
+- Kalkulator derating suhu dan bundling per Tabel NEC 310.15.
+- Kalkulator susut tegangan AC/DC fase tunggal dan tiga fase menggunakan impedansi Tabel 9 yang tepat untuk konduktor Tembaga dan Aluminium.
+- Kanvas interaktif penampang konduit yang merender lingkaran konduktor THHN/XHHW sesuai skala.
+- Ubin Pengaturan Cepat Android dan Widget Glance Layar Beranda.
+- 100% offline tanpa login wajib dan tanpa iklan banner yang mengganggu.
+- Tingkat Pro Opsional: Ekstraksi jadwal panel AI Firebase, submittal PDF profesional, dan sinkronisasi Cloud Firestore.

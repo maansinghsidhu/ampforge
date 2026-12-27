@@ -1,0 +1,11 @@
+AmpForge è il compagno ideale per elettricisti, estimatori e ispettori. Sviluppato rigorosamente secondo gli standard NEC 2023 e 2026, elimina tabelle complesse con un'interfaccia industriale ad alto contrasto e una tela interattiva di riempimento condotti.
+
+CARATTERISTICHE PRINCIPALI:
+- Motore deterministico NEC Capitolo 9 per percentuali esatte di riempimento conduttori misti.
+- Avviso immediato del rapporto di blocco (Jam-Ratio).
+- Calcolo del derating per temperatura e raggruppamento (Tabella 310.15).
+- Calcolo caduta di tensione AC/DC monofase e trifase con impedenza Tabella 9.
+- Tela interattiva per visualizzare in scala i conduttori THHN/XHHW.
+- Tile Impostazioni Rapide e Widget Glance per la schermata iniziale.
+- 100% offline e privo di pubblicità.
+- Livello Pro opzionale: Estrazione quadri con IA Firebase, PDF e sincronizzazione Cloud Firestore.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">حساب سريع للكوندويت</string>
+    <string name="widget_label">ماسورة AmpForge المثبتة</string>
+    <string name="widget_description">يعرض حجم الماسورة المثبت ونسبة الملء الحالية طبقاً لكود NEC.</string>
+    <string name="shortcut_conduit_short">ملء الكوندويت</string>
+    <string name="shortcut_conduit_long">فتح حاسبة ملء المواسير NEC</string>
+    <string name="shortcut_vd_short">هبوط الجهد</string>
+    <string name="shortcut_vd_long">فتح حاسبة هبوط الجهد للمغذيات</string>
+    <string name="shortcut_ai_short">فحص اللوحة بالذكاء الاصطناعي</string>
+    <string name="shortcut_ai_long">استخراج جدول اللوحة بالذكاء الاصطناعي</string>
+    <string name="tagline_field">حافظة ميدانية NEC 2023/2026</string>
+    <string name="status_compliant">موافق لكود NEC</string>
+    <string name="status_overfilled">ممتلئ زيادة</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">استعادة مشتريات جوجل بلاي</string>
+    <string name="privacy_policy_label">سياسة الخصوصية وإخلاء المسؤولية NEC</string>
+</resources>

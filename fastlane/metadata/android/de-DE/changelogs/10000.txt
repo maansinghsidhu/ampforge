@@ -1,0 +1,1 @@
+Erste Version v1.0.0 mit NEC 2023/2026 Rohrfuellung und Spannungsabfall.

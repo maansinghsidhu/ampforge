@@ -1,0 +1,11 @@
+AmpForge is the ultimate offline-first electrical trade companion engineered specifically for commercial electricians, estimators, and inspectors who demand precision on the job site. Built strictly to the National Electrical Code (NEC 2023 & 2026) standards, AmpForge eliminates cumbersome lookup tables and keyboard clutter with a high-contrast industrial blueprint interface and an interactive cross-sectional conduit packing canvas.
+
+KEY FEATURES:
+- Deterministic NEC Chapter 9 Table 1, 4, 5, 8 & Annex C engine computing exact mixed-conductor cross-sectional fill percentages (40% for 3+ wires, 31% for 2 wires, 53% for 1 wire).
+- Live Jam-Ratio Hazard Alert (D/d ratios between 2.8 and 3.2 flagged instantly).
+- Ambient & bundling temperature derating calculator per NEC Table 310.15.
+- Single-phase and three-phase AC/DC feeder voltage drop calculator utilizing exact Chapter 9 Table 9 impedance parameters for Copper and Aluminum conductors across PVC, EMT, and rigid steel raceways.
+- Interactive cross-sectional conduit packing canvas rendering scaled THHN/XHHW conductor circles inside raceway walls.
+- Native Android Quick Settings Tile for one-tap conduit fill checks and Glance Home Widget displaying pinned raceway status.
+- Zero mandatory login wall and zero intrusive banner or interstitial ads.
+- Optional Pro Tier: Firebase AI Logic panel schedule extraction, client/inspector PDF submittals, and secure multi-device Cloud Firestore sync.

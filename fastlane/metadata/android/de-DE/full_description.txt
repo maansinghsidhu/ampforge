@@ -1,0 +1,11 @@
+AmpForge ist der unverzichtbare Begleiter für Elektroinstallateure, Kalkulatoren und Prüfer. Streng nach NEC 2023 und 2026 Standards entwickelt, ersetzt es unübersichtliche Tabellen durch eine kontrastreiche Industrie-Oberfläche und eine interaktive Rohrbelegungs-Zeichenfläche.
+
+HAUPTMERKMALE:
+- Deterministische NEC Kapitel 9 Engine für präzise Füllgrade gemischter Leiter.
+- Sofortige Stauungsverhältnis-Warnung (Jam-Ratio).
+- Temperatur- und Bündelungs-Reduzierungsrechner gemäß Tabelle 310.15.
+- Ein- und dreiphasiger AC/DC Spannungsabfall mit genauen Impedanzen aus Tabelle 9.
+- Interaktives Belegungs-Canvas mit maßstabsgetreuen THHN/XHHW Leitern.
+- Android Schnelleinstellungs-Kachel und Glance Startbildschirm-Widget.
+- 100% werbefrei und ohne erzwungenen Login.
+- Pro-Option: KI-Schalttafelerfassung via Firebase, PDF-Berichte und Cloud Firestore Sync.

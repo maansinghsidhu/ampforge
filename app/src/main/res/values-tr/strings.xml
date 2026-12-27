@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">Hızlı Boru Dolumu</string>
+    <string name="widget_label">AmpForge Sabit Boru</string>
+    <string name="widget_description">Sabitlenen NEC boru boyutunu ve canlı doluluk yüzdesini gösterir.</string>
+    <string name="shortcut_conduit_short">Boru Dolumu</string>
+    <string name="shortcut_conduit_long">NEC Boru Dolum Hesaplayıcısını Aç</string>
+    <string name="shortcut_vd_short">Gerilim Düşümü</string>
+    <string name="shortcut_vd_long">Besleyici Gerilim Düşümü Hesaplayıcısını Aç</string>
+    <string name="shortcut_ai_short">YSA Pano Taraması</string>
+    <string name="shortcut_ai_long">YSA ile Pano Tarifesini Çıkart</string>
+    <string name="tagline_field">NEC 2023/2026 Saha Panosu</string>
+    <string name="status_compliant">NEC UYUMLU</string>
+    <string name="status_overfilled">AŞIRI DOLU</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">Google Play Satın Alımlarını Geri Yükle</string>
+    <string name="privacy_policy_label">Gizlilik Politikası ve NEC Uyarıları</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">Schnell-Rohrfüllung</string>
+    <string name="widget_label">AmpForge Verro.",</string>
+    <string name="widget_description">Zeigt die fixierte NEC-Rohrgröße und den aktuellen Füllstand an.</string>
+    <string name="shortcut_conduit_short">Rohrfüllung</string>
+    <string name="shortcut_conduit_long">NEC-Rohrfüllungsrechner öffnen</string>
+    <string name="shortcut_vd_short">Spannungsabfall</string>
+    <string name="shortcut_vd_long">Spannungsabfall-Rechner öffnen</string>
+    <string name="shortcut_ai_short">KI-Schalttafel-Scan</string>
+    <string name="shortcut_ai_long">Schalttafelplan mit KI extrahieren</string>
+    <string name="tagline_field">NEC 2023/2026 Feld-Zwischenablage</string>
+    <string name="status_compliant">NEC-KONFORM</string>
+    <string name="status_overfilled">ÜBERFÜLLT</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">Google Play-Käufe wiederherstellen</string>
+    <string name="privacy_policy_label">Datenschutz &amp; NEC-Hinweise</string>
+</resources>
