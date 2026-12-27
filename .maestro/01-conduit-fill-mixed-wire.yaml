@@ -1,0 +1,27 @@
+appId: com.northfield.ampforge
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "canvas_conduit_packing"
+- assertVisible:
+    id: "text_fill_percent"
+- scrollUntilVisible:
+    element:
+      id: "btn_add_conductor"
+    direction: DOWN
+- tapOn:
+    id: "btn_add_conductor"
+- assertVisible:
+    id: "btn_confirm_add_conductor"
+- tapOn:
+    id: "pick_gauge_AWG_6"
+- tapOn:
+    id: "btn_confirm_add_conductor"
+- scrollUntilVisible:
+    element:
+      id: "canvas_conduit_packing"
+    direction: UP
+- assertVisible:
+    id: "text_fill_percent"
+- takeScreenshot: "01-conduit-fill-mixed-wire"

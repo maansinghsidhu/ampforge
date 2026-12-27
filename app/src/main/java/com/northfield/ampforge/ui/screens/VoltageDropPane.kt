@@ -28,9 +28,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,7 +83,17 @@ private fun PhaseVoltageCard(
     input: VoltageDropInput,
     onAction: (VoltageDropAction) -> Unit,
 ) {
-    var ampsText by remember(input.loadAmps) { mutableStateOf(input.loadAmps.toInt().toString()) }
+    var ampsText by rememberSaveable { mutableStateOf(input.loadAmps.toInt().toString()) }
+    LaunchedEffect(input.loadAmps) {
+        val parsed = ampsText.toDoubleOrNull()
+        if (parsed == null || kotlin.math.abs(parsed - input.loadAmps) > 0.001) {
+            ampsText = if (input.loadAmps % 1.0 == 0.0) {
+                input.loadAmps.toInt().toString()
+            } else {
+                input.loadAmps.toString()
+            }
+        }
+    }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -124,7 +135,7 @@ private fun PhaseVoltageCard(
                     },
                     label = { Text("Load (A)") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("input_load_amps"),
@@ -163,7 +174,11 @@ private fun FeederConductorCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Feeder Conductor", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = "Feeder Conductor",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
                 val rec = result.recommendedGaugeFor3Pct
                 if (!result.meetsBranchLimit && rec != null && rec != input.gauge) {
                     Button(

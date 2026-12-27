@@ -1,0 +1,29 @@
+appId: com.northfield.ampforge
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab_voltage_drop"
+- assertVisible:
+    id: "canvas_voltage_drop"
+- assertVisible:
+    id: "text_voltage_drop_percent"
+- tapOn:
+    id: "btn_length_plus"
+- tapOn:
+    id: "btn_length_plus"
+- assertVisible:
+    id: "text_feeder_length"
+- scrollUntilVisible:
+    element:
+      id: "chip_material_ALUMINUM"
+    direction: DOWN
+- tapOn:
+    id: "chip_material_ALUMINUM"
+- scrollUntilVisible:
+    element:
+      id: "canvas_voltage_drop"
+    direction: UP
+- assertVisible:
+    id: "text_voltage_drop_percent"
+- takeScreenshot: "02-voltage-drop-feeder-calc"

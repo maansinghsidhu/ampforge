@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.northfield.ampforge.domain.model.VoltageDropResult
-import com.northfield.ampforge.ui.theme.BlueprintOrangeGraphic
 import com.northfield.ampforge.ui.theme.TabularReadoutLarge
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -49,7 +48,7 @@ fun VoltageDropViewport(
 
     val statusColor = when {
         !result.meetsFeederLimit -> MaterialTheme.colorScheme.error
-        !result.meetsBranchLimit -> BlueprintOrangeGraphic
+        !result.meetsBranchLimit -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.tertiary
     }
     val statusText = when {
@@ -100,7 +99,7 @@ private fun VoltageDropHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = String.format(Locale.US, "%.2f%%", result.voltageDropPercent),
                 style = TabularReadoutLarge,
@@ -118,6 +117,7 @@ private fun VoltageDropHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Spacer(modifier = Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = statusText,
@@ -154,8 +154,11 @@ private fun LengthScrubControls(
             text = "One-Way Length: ${lengthFeet.roundToInt()} ft",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.testTag("text_feeder_length"),
+            modifier = Modifier
+                .weight(1f)
+                .testTag("text_feeder_length"),
         )
+        Spacer(modifier = Modifier.width(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilledTonalButton(
                 onClick = { onLengthChange((lengthFeet - 25.0).coerceAtLeast(10.0)) },

@@ -6,8 +6,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import com.northfield.ampforge.data.local.ThemeMode
+
+val LocalIsDarkTheme = compositionLocalOf { false }
 
 @Composable
 fun AmpForgeTheme(
@@ -31,9 +35,11 @@ fun AmpForgeTheme(
         else -> AmpForgeLightColors
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = AmpForgeTypography,
-        content = content,
-    )
+    CompositionLocalProvider(LocalIsDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AmpForgeTypography,
+            content = content,
+        )
+    }
 }

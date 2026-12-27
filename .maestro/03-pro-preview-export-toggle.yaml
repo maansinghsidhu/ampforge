@@ -1,0 +1,29 @@
+appId: com.northfield.ampforge
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "btn_pro_badge"
+- tapOn:
+    id: "btn_pro_badge"
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: DOWN
+- tapOn:
+    id: "pro_preview_switch"
+- tapOn:
+    text: "AMPFORGE"
+    optional: true
+- back
+- assertVisible:
+    text: "PRO"
+- tapOn:
+    id: "btn_open_ai_scan"
+- assertVisible:
+    id: "btn_run_ai_extract"
+- tapOn:
+    id: "btn_run_ai_extract"
+- assertVisible:
+    id: "btn_apply_ai_result"
+- takeScreenshot: "03-pro-preview-export-toggle"

@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val prefs = AppPreferencesDataStore(applicationContext)
-        entitlementRepository = PlayEntitlementRepository(applicationContext, prefs)
+        entitlementRepository = PlayEntitlementRepository.getInstance(applicationContext, prefs)
         viewModel = ViewModelProvider(
             this,
             AmpForgeViewModelFactory(applicationContext, entitlementRepository),

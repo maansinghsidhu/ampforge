@@ -3,9 +3,12 @@ package com.northfield.ampforge.ui.state
 import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.northfield.ampforge.data.ai.FirebaseAiPanelAnalyzer
 import com.northfield.ampforge.data.ai.PanelExtractionResult
 import com.northfield.ampforge.data.billing.AppTier
@@ -27,8 +30,10 @@ import com.northfield.ampforge.domain.model.ConductorMaterial
 import com.northfield.ampforge.domain.model.CustomWirePreset
 import com.northfield.ampforge.domain.model.InsulationType
 import com.northfield.ampforge.domain.model.NecEdition
+import com.northfield.ampforge.domain.model.RacewayType
 import com.northfield.ampforge.domain.model.SavedConduitJob
 import com.northfield.ampforge.domain.model.SavedFeederRun
+import com.northfield.ampforge.domain.model.TradeSize
 import com.northfield.ampforge.domain.model.VoltageDropInput
 import com.northfield.ampforge.domain.model.WireGauge
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,14 +64,50 @@ class AmpForgeViewModel(
     private val entitlementRepository: EntitlementRepository,
     private val aiAnalyzer: FirebaseAiPanelAnalyzer,
     private val cloudSyncRepository: CloudSyncRepository,
+    private val savedStateHandle: SavedStateHandle? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AmpForgeUiState())
+    private val _uiState = MutableStateFlow(restoreInitialState())
     val uiState: StateFlow<AmpForgeUiState> = _uiState.asStateFlow()
 
     init {
         entitlementRepository.start()
         observeStreams()
+    }
+
+    private fun restoreInitialState(): AmpForgeUiState {
+        val handle = savedStateHandle ?: return AmpForgeUiState()
+        val base = AmpForgeUiState()
+        val tab = handle.get<String>("active_tab")
+            ?.let { runCatching { WorkbenchTab.valueOf(it) }.getOrNull() }
+            ?: base.activeTab
+        val raceway = handle.get<String>("raceway")
+            ?.let { runCatching { RacewayType.valueOf(it) }.getOrNull() }
+            ?: base.racewayType
+        val size = handle.get<String>("trade_size")
+            ?.let { runCatching { TradeSize.valueOf(it) }.getOrNull() }
+            ?: base.tradeSize
+        val restored = base.copy(
+            activeTab = tab,
+            jobName = handle.get<String>("job_name") ?: base.jobName,
+            locationTag = handle.get<String>("location_tag") ?: base.locationTag,
+            racewayType = raceway,
+            tradeSize = size,
+            ambientTempC = handle.get<Int>("ambient_c") ?: base.ambientTempC,
+            isNipple = handle.get<Boolean>("is_nipple") ?: base.isNipple,
+        )
+        return WorkbenchReducers.recalcConduit(restored)
+    }
+
+    private fun persistWorkbenchState(state: AmpForgeUiState) {
+        val handle = savedStateHandle ?: return
+        handle["active_tab"] = state.activeTab.name
+        handle["job_name"] = state.jobName
+        handle["location_tag"] = state.locationTag
+        handle["raceway"] = state.racewayType.name
+        handle["trade_size"] = state.tradeSize.name
+        handle["ambient_c"] = state.ambientTempC
+        handle["is_nipple"] = state.isNipple
     }
 
     private fun observeStreams() {
@@ -113,7 +154,9 @@ class AmpForgeViewModel(
         }
     }
 
-    fun selectTab(tab: WorkbenchTab) = _uiState.update { it.copy(activeTab = tab) }
+    fun selectTab(tab: WorkbenchTab) {
+        _uiState.update { it.copy(activeTab = tab).also(::persistWorkbenchState) }
+    }
 
     fun setModal(modal: ActiveModalSheet) = _uiState.update { it.copy(activeModal = modal) }
 
@@ -123,7 +166,7 @@ class AmpForgeViewModel(
             ConduitAction.ShareTakeoff -> prepareShareOrCsv(isCsv = false)
             ConduitAction.ExportCsv -> prepareShareOrCsv(isCsv = true)
             ConduitAction.ExportPdf -> exportSubmittalPdf(context)
-            else -> _uiState.update { WorkbenchReducers.reduceConduit(it, action) }
+            else -> _uiState.update { WorkbenchReducers.reduceConduit(it, action).also(::persistWorkbenchState) }
         }
     }
 
@@ -473,8 +516,16 @@ class AmpForgeViewModel(
         signInContext: Context? = null,
         signOut: Boolean = false,
         syncNow: Boolean = false,
+        deleteAccount: Boolean = false,
     ) {
         when {
+            deleteAccount -> viewModelScope.launch {
+                cloudSyncRepository.deleteAccountAndData()
+                    .onSuccess { _uiState.update { it.copy(snackbarMessage = "Cloud account deleted.") } }
+                    .onFailure { err ->
+                        _uiState.update { it.copy(snackbarMessage = err.message ?: "Account deletion failed.") }
+                    }
+            }
             signOut -> cloudSyncRepository.signOut()
             signInContext != null -> viewModelScope.launch { cloudSyncRepository.signInWithGoogle(signInContext) }
             syncNow -> triggerCloudSync()
@@ -537,13 +588,14 @@ class AmpForgeViewModelFactory(
     private val entitlementRepository: EntitlementRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         val appContext = context.applicationContext
         val prefs = AppPreferencesDataStore(appContext)
         val db = AmpForgeDatabase.getInstance(appContext)
         val repo = AmpForgeRepository(appContext, db, prefs)
         val ai = FirebaseAiPanelAnalyzer(appContext)
         val cloud = CloudSyncRepository(appContext)
-        return AmpForgeViewModel(repo, prefs, entitlementRepository, ai, cloud) as T
+        val savedStateHandle = extras.createSavedStateHandle()
+        return AmpForgeViewModel(repo, prefs, entitlementRepository, ai, cloud, savedStateHandle) as T
     }
 }

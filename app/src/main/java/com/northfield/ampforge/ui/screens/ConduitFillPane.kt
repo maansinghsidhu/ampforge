@@ -154,7 +154,11 @@ private fun RacewaySelectorSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Raceway & Trade Size (Ch. 9 T4)", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = "Raceway & Trade Size (Ch. 9 T4)",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
                 if (isOverfilled && recommendedSize != null && recommendedSize != selectedSize) {
                     Button(
                         onClick = { onSelectTradeSize(recommendedSize) },
@@ -307,7 +311,12 @@ private fun DeratingCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("NEC 310.15 Derating ($ambientTempC°C)", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = "NEC 310.15 Derating ($ambientTempC°C)",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "${finalAmpacity}A Max",
                     style = MaterialTheme.typography.labelMedium,
@@ -325,7 +334,12 @@ private fun DeratingCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Conduit Nipple <= 24 in. (60% rule)", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = "Conduit Nipple <= 24 in. (60% rule)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
                 Switch(
                     checked = isNipple,
                     onCheckedChange = onToggleNipple,

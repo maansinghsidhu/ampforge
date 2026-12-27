@@ -46,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,10 +66,10 @@ fun AddConductorSheet(
     onDismiss: () -> Unit,
     onConfirm: (WireGauge, InsulationType, ConductorMaterial, Int) -> Unit,
 ) {
-    var selectedGauge by remember { mutableStateOf(WireGauge.AWG_12) }
-    var selectedInsulation by remember { mutableStateOf(InsulationType.THHN) }
-    var selectedMaterial by remember { mutableStateOf(ConductorMaterial.COPPER) }
-    var count by remember { mutableIntStateOf(3) }
+    var selectedGauge by rememberSaveable { mutableStateOf(WireGauge.AWG_12) }
+    var selectedInsulation by rememberSaveable { mutableStateOf(InsulationType.THHN) }
+    var selectedMaterial by rememberSaveable { mutableStateOf(ConductorMaterial.COPPER) }
+    var count by rememberSaveable { mutableIntStateOf(3) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -160,11 +161,11 @@ fun CustomPresetSheet(
     onDismiss: () -> Unit,
     onSave: (String, WireGauge, InsulationType, ConductorMaterial, Double) -> Unit,
 ) {
-    var label by remember { mutableStateOf("Southwire Simpull #2") }
-    var gauge by remember { mutableStateOf(WireGauge.AWG_2) }
-    var insulation by remember { mutableStateOf(InsulationType.XHHW_2) }
-    var material by remember { mutableStateOf(ConductorMaterial.ALUMINUM) }
-    var diameterText by remember {
+    var label by rememberSaveable { mutableStateOf("Southwire Simpull #2") }
+    var gauge by rememberSaveable { mutableStateOf(WireGauge.AWG_2) }
+    var insulation by rememberSaveable { mutableStateOf(InsulationType.XHHW_2) }
+    var material by rememberSaveable { mutableStateOf(ConductorMaterial.ALUMINUM) }
+    var diameterText by rememberSaveable {
         mutableStateOf(String.format(Locale.US, "%.3f", defaultDiameterFor(gauge, insulation)))
     }
 
@@ -239,7 +240,7 @@ fun AiPanelScanSheet(
     onApplyResult: (PanelExtractionResult) -> Unit,
 ) {
     val context = LocalContext.current
-    var notes by remember {
+    var notes by rememberSaveable {
         mutableStateOf("Subpanel B Feeder: 1-1/2\" EMT, 4x 3 AWG XHHW-2 Al, 1x 8 AWG Cu, 185 ft @ 100A 208V")
     }
     var selectedBitmap by remember { mutableStateOf<Bitmap?>(null) }
