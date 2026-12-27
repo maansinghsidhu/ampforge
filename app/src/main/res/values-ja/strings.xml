@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">クイック配管</string>
+    <string name="widget_label">AmpForge 固定配管</string>
+    <string name="widget_description">ピン留めされたNEC配管サイズと現在の充填率を表示します。</string>
+    <string name="shortcut_conduit_short">配管充填率</string>
+    <string name="shortcut_conduit_long">NEC配管充填計算ツールを開く</string>
+    <string name="shortcut_vd_short">電圧降下</string>
+    <string name="shortcut_vd_long">フィーダー電圧降下計算ツールを開く</string>
+    <string name="shortcut_ai_short">AI分電盤スキャン</string>
+    <string name="shortcut_ai_long">AIで分電盤表を抽出</string>
+    <string name="tagline_field">NEC 2023/2026 フィールドクリップボード</string>
+    <string name="status_compliant">NEC適合</string>
+    <string name="status_overfilled">充填過多</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">Google Playの購入を復元</string>
+    <string name="privacy_policy_label">プライバシーポリシー &amp; NEC規約</string>
+</resources>

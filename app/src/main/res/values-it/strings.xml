@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">Riempimento Rapido</string>
+    <string name="widget_label">Condotto AmpForge Fissato</string>
+    <string name="widget_description">Mostra la dimensione del condotto NEC fissata e la percentuale di riempimento.</string>
+    <string name="shortcut_conduit_short">Riempimento Condotto</string>
+    <string name="shortcut_conduit_long">Apri Calcolatore Riempimento NEC</string>
+    <string name="shortcut_vd_short">Caduta di Tensione</string>
+    <string name="shortcut_vd_long">Apri Calcolatore Caduta di Tensione</string>
+    <string name="shortcut_ai_short">Scansione Quadro IA</string>
+    <string name="shortcut_ai_long">Estrai Tabella Quadro con IA</string>
+    <string name="tagline_field">Appunti da Campo NEC 2023/2026</string>
+    <string name="status_compliant">CONFORME NEC</string>
+    <string name="status_overfilled">SOVRAPIENO</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">Ripristina Acquisti Google Play</string>
+    <string name="privacy_policy_label">Informativa sulla Privacy e Avvisi NEC</string>
+</resources>

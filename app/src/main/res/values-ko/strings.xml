@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">빠른 관로 채우기</string>
+    <string name="widget_label">AmpForge 고정 관로</string>
+    <string name="widget_description">고정된 NEC 도관 크기와 실시간 채움 백분율을 표시합니다.</string>
+    <string name="shortcut_conduit_short">도관 채움</string>
+    <string name="shortcut_conduit_long">NEC 도관 채움 계산기 열기</string>
+    <string name="shortcut_vd_short">전압 강하</string>
+    <string name="shortcut_vd_long">급전선 전압 강하 계산기 열기</string>
+    <string name="shortcut_ai_short">AI 패널 스캔</string>
+    <string name="shortcut_ai_long">AI로 패널 일정 추출</string>
+    <string name="tagline_field">NEC 2023/2026 현장 클립보드</string>
+    <string name="status_compliant">NEC 준수</string>
+    <string name="status_overfilled">초과 채워짐</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">Google Play 구매 복원</string>
+    <string name="privacy_policy_label">개인정보처리방침 및 NEC 면책조항</string>
+</resources>

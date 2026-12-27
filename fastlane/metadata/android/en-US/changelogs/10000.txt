@@ -1,0 +1,1 @@
+v1.0.0 initial release with NEC 2023/2026 conduit fill, voltage drop, and interactive canvas.

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="conduit_fill"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_conduit"
+        android:shortcutShortLabel="@string/shortcut_conduit_short"
+        android:shortcutLongLabel="@string/shortcut_conduit_long">
+        <intent
+            android:action="com.northfield.ampforge.OPEN_CONDUIT"
+            android:targetPackage="com.northfield.ampforge"
+            android:targetClass="com.northfield.ampforge.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="voltage_drop"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_conduit"
+        android:shortcutShortLabel="@string/shortcut_vd_short"
+        android:shortcutLongLabel="@string/shortcut_vd_long">
+        <intent
+            android:action="com.northfield.ampforge.OPEN_VOLTAGE_DROP"
+            android:targetPackage="com.northfield.ampforge"
+            android:targetClass="com.northfield.ampforge.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="ai_panel_scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_conduit"
+        android:shortcutShortLabel="@string/shortcut_ai_short"
+        android:shortcutLongLabel="@string/shortcut_ai_long">
+        <intent
+            android:action="com.northfield.ampforge.OPEN_AI_SCAN"
+            android:targetPackage="com.northfield.ampforge"
+            android:targetClass="com.northfield.ampforge.MainActivity" />
+    </shortcut>
+</shortcuts>

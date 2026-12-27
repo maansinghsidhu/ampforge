@@ -1,0 +1,11 @@
+AmpForge est l'application compagnon idéale pour les électriciens, estimateurs et inspecteurs. Conforme aux normes NEC 2023 et 2026, elle élimine les tableaux fastidieux grâce à une interface industrielle haute contraste et un canevas interactif de remplissage de conduits.
+
+CARACTÉRISTIQUES PRINCIPALES :
+- Moteur déterministe NEC Chapitre 9 pour calculs précis de remplissage de conducteurs mixtes.
+- Alerte instantanée de rapport de bourrage (Jam-Ratio).
+- Calculateur de déclassement thermique et d'agencement (Tableau 310.15).
+- Chute de tension monophasée et triphasée AC/DC avec impédance exacte du Tableau 9.
+- Canevas interactif affichant l'agencement à l'échelle des câbles THHN/XHHW.
+- Tuile de Paramètres Rapides Android et Widget Glance pour écran d'accueil.
+- 100 % hors ligne et sans publicité.
+- Option Pro : Extraction de tableaux par IA Firebase, soumissions PDF et synchronisation Cloud Firestore.

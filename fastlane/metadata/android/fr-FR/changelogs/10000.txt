@@ -1,0 +1,1 @@
+Version initiale v1.0.0 avec moteurs NEC 2023/2026 et canevas interactif.

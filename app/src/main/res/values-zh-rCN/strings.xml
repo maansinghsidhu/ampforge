@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">快速导管填充</string>
+    <string name="widget_label">AmpForge 固定导管</string>
+    <string name="widget_description">显示固定的NEC导管尺寸和实时填充百分比。</string>
+    <string name="shortcut_conduit_short">导管填充</string>
+    <string name="shortcut_conduit_long">打开NEC导管填充计算器</string>
+    <string name="shortcut_vd_short">电压降</string>
+    <string name="shortcut_vd_long">打开馈线电压降计算器</string>
+    <string name="shortcut_ai_short">AI面板扫描</string>
+    <string name="shortcut_ai_long">使用AI提取面板计划表</string>
+    <string name="tagline_field">NEC 2023/2026 现场剪贴板</string>
+    <string name="status_compliant">符合NEC标准</string>
+    <string name="status_overfilled">填充过量</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">恢复Google Play购买</string>
+    <string name="privacy_policy_label">隐私政策与NEC免责声明</string>
+</resources>

@@ -1,0 +1,11 @@
+AmpForge es el compañero eléctrico definitivo diseñado para electricistas comerciales, estimadores e inspectores. Cumple estrictamente con las normas NEC 2023 y 2026, eliminando tablas engorrosas y ofreciendo una interfaz de plano industrial de alto contraste y un lienzo interactivo de empaquetado de conductos.
+
+CARACTERÍSTICAS PRINCIPALES:
+- Motor determinista NEC Capítulo 9 para porcentajes exactos de llenado de conductores mixtos (40%, 31%, 53%).
+- Alerta de relación de atascos (Jam-Ratio) instantánea.
+- Calculadora de reducción por temperatura y agrupación (Tabla 310.15).
+- Cálculo de caída de tensión monofásica y trifásica CA/CC con impedancia exacta de la Tabla 9.
+- Lienzo interactivo de conductos que renderiza conductores THHN/XHHW a escala.
+- Tile de Configuración Rápida y Widget Glance para la pantalla de inicio.
+- 100% sin anuncios y sin muro de inicio de sesión obligatorio.
+- Nivel Pro opcional: Extracción de cuadros con IA de Firebase, submittals PDF y sincronización Cloud Firestore.

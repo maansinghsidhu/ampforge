@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AmpForge</string>
+    <string name="tile_quick_conduit">Pengisian Cepat</string>
+    <string name="widget_label">Konduit Disematkan AmpForge</string>
+    <string name="widget_description">Menampilkan ukuran konduit NEC yang disematkan dan persentase pengisian.</string>
+    <string name="shortcut_conduit_short">Pengisian Konduit</string>
+    <string name="shortcut_conduit_long">Buka Kalkulator Pengisian Konduit NEC</string>
+    <string name="shortcut_vd_short">Penurunan Tegangan</string>
+    <string name="shortcut_vd_long">Buka Kalkulator Penurunan Tegangan Feeder</string>
+    <string name="shortcut_ai_short">Pindai Panel AI</string>
+    <string name="shortcut_ai_long">Ekstrak Jadwal Panel dengan AI</string>
+    <string name="tagline_field">Papan Klip Lapangan NEC 2023/2026</string>
+    <string name="status_compliant">PATUH NEC</string>
+    <string name="status_overfilled">KELEBIHAN MUATAN</string>
+    <string name="pro_title">AmpForge Pro</string>
+    <string name="pro_restore">Pulihkan Pembelian Google Play</string>
+    <string name="privacy_policy_label">Kebijakan Privasi &amp; Penafian NEC</string>
+</resources>

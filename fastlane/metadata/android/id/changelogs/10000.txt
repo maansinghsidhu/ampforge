@@ -1,0 +1,1 @@
+Rilis perdana v1.0.0 dengan fitur pengisian konduit NEC 2023/2026 dan kanvas interaktif.
